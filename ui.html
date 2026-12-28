@@ -1,0 +1,1401 @@
+<!doctype html><html><head><meta charset="utf-8"><title>MacroPad Manager</title><meta name="theme-color" content="#121216"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%235a3a96'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E"><style>
+@font-face{font-family:MPInter;font-weight:400;src:url(fonts/Inter-Regular.otf)}
+@font-face{font-family:MPInter;font-weight:500;src:url(fonts/Inter-Medium.otf)}
+@font-face{font-family:MPInter;font-weight:600;src:url(fonts/Inter-SemiBold.otf)}
+@font-face{font-family:MPInter;font-weight:700;src:url(fonts/Inter-Bold.otf)}
+@font-face{font-family:MPInter;font-weight:800;src:url(fonts/Inter-ExtraBold.otf)}
+:root{--glow:#e9e9f2;--on-glow:#14141b;
+ --tint:color-mix(in srgb,var(--glow) 18%,#17171f);--tint2:color-mix(in srgb,var(--glow) 30%,#1b1b23);
+ --scroll:color-mix(in srgb,var(--glow) 28%,#1d1d26);--scroll2:color-mix(in srgb,var(--glow) 42%,#22222c);--scroll3:color-mix(in srgb,var(--glow) 55%,#262631)}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0d11;color:#f1f0f5;font-family:MPInter,Inter,"Segoe UI Variable Display","Segoe UI",sans-serif}
+#stage{position:absolute;left:0;top:0;height:977px;transform-origin:0 0;background:
+ radial-gradient(760px 520px at 56% 44%,color-mix(in srgb,var(--glow) 7%,transparent),transparent 70%),
+ radial-gradient(900px 600px at 60% 30%,#151622,transparent 75%),#0c0c12}
+#smoke{position:absolute;left:341px;right:0;top:34px;bottom:0;background:url(smoke.png) center/cover;opacity:.13;pointer-events:none}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{position:absolute;left:0;right:0;top:0;height:34px;background:#121216;border-bottom:1px solid #2a2a31}
+.badge{position:absolute;left:14px;top:6px;width:21px;height:21px;border-radius:50%;background:linear-gradient(160deg,#6d6a8c,color-mix(in srgb,var(--glow) 45%,#23232d));font-size:13px;font-weight:800;line-height:21px;text-align:center}
+.name{position:absolute;left:44px;top:7px;font-size:15px;color:#c9c8d0}
+.win{position:absolute;right:0;top:0;display:flex}
+.win svg{width:14px;height:14px}
+.win button{width:50px;height:33px;border:0;background:none;color:#eee;display:grid;place-items:center;transition:background .15s}
+.win button:hover{background:#26262d}.win button:last-child:hover{background:#c42b3a}
+nav svg{stroke-width:2.4}
+nav button:first-child svg{stroke-width:3}
+aside{position:absolute;left:0;top:34px;bottom:0;width:341px;background:rgba(16,16,21,.72);border-right:1px solid #2a2a31}
+.logo{position:absolute;left:33px;top:49px;display:flex;align-items:center;gap:11px;font-weight:700;font-size:30px;line-height:32px;letter-spacing:.3px}
+nav{position:absolute;left:24px;right:24px;top:175px}
+nav button{position:absolute;left:0;width:100%;height:62px;border:1px solid transparent;border-radius:11px;background:none;color:#dcdbe2;font-family:inherit;font-size:22.5px;font-weight:500;display:flex;align-items:center;gap:25px;padding-left:28px;transition:background .25s,border-color .25s,transform .1s}
+nav button:hover{background:#1b1b22}
+nav button:active{transform:scale(.98)}
+nav button.on{background:#25242c;border-color:#5d5b6b;color:#fff;font-weight:500}
+.status{position:absolute;left:37px;bottom:42px;display:flex;align-items:center;gap:15px;font-size:18px;color:#d6d5dc}
+.dot{width:13px;height:13px;border-radius:50%;background:#d9485a}.ok .dot{background:#22c767}
+.sep{width:5px;height:5px;border-radius:50%;background:#8b8a93;margin:0 2px}
+main{position:absolute;left:341px;right:0;top:34px;bottom:0}
+h1{position:absolute;left:45px;top:45px;font-size:47px;line-height:60px;font-weight:600}
+p{position:absolute;left:46px;top:106px;font-size:20px;color:#d2d1d9}
+main>*{transition:opacity .22s,transform .22s}
+.fade>*{opacity:0;transform:translateY(8px)}
+.edge{position:fixed;z-index:9}
+#pad{position:absolute;left:calc((100% - 439px)/2 - 358px);top:231px;width:726px;height:412px}
+#pad[hidden]{display:none}
+#pad{transform:scale(1.13);transform-origin:50% 0}
+#over{position:absolute;left:calc((100% - 439px)/2 - 405px);width:820px;bottom:89px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 190px;grid-template-rows:46px 46px;gap:4px 6px;padding:10px;background:rgba(17,17,24,.55);border:1px solid #24242e;border-radius:20px}
+#over[hidden]{display:none}
+#over button{display:flex;align-items:center;gap:11px;min-width:0;padding:0 14px;font-family:inherit;text-align:left;color:#d6d5de;cursor:pointer;background:none;border:0;border-radius:11px;transition:background .2s,color .2s}
+#over button:hover{background:rgba(255,255,255,.04)}
+#over button.on{background:color-mix(in srgb,var(--glow) 14%,transparent);color:#fff}
+#over b{flex:none;width:14px;font-size:14px;font-weight:600;color:#6f6d7e;text-align:center}
+#over button.on b{color:var(--glow)}
+#over span{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#over .free span{color:#55535f}
+#over .knobtile{grid-column:4;grid-row:1/3;flex-direction:column;justify-content:center;text-align:center;gap:6px;margin-left:4px;position:relative}
+#over .knobtile::before{content:"";position:absolute;left:-6px;top:12px;bottom:12px;width:1px;background:#2b2a34}
+#over .knobtile b{width:auto;font-size:11px;letter-spacing:.12em}
+#over .knobtile span{max-width:100%}
+#pad button{border:0;cursor:pointer;font-family:inherit;color:#fff;outline:none}
+.under{position:absolute;left:40px;right:40px;bottom:-6px;height:60px;border-radius:40px;box-shadow:0 24px 60px 14px var(--glow);opacity:.8;transition:box-shadow .3s}
+.case{position:absolute;inset:0;border-radius:44px;background:url(case.png);box-shadow:0 30px 38px -4px rgba(0,0,0,.95),0 8px 16px rgba(0,0,0,.6)}
+.key,.knob{position:absolute;background:none;padding:0}
+.well{position:absolute;inset:0 4px 4px;border-radius:17px;overflow:hidden;background:#040405}
+.cap{position:absolute;inset:0;background:url(pad.png) no-repeat;transition:transform .08s,filter .2s}
+.key:hover .cap{filter:brightness(1.18)}
+.key:active .cap{transform:translateY(6px);filter:brightness(.92)}
+.key:after,.knob:after{content:"";position:absolute;inset:3px;border-radius:18px;pointer-events:none;opacity:0;transition:opacity .25s;
+ box-shadow:0 0 0 2px var(--glow),0 0 18px 4px var(--glow),inset 0 0 14px var(--glow)}
+.key.sel:after,.knob.sel:after{opacity:1}
+*:has(>.menu.open)>.knob:after{opacity:1}
+*:has(>.menu.open)>.key.sel:after{opacity:0}
+body.noglow .key:after,body.noglow .knob:after{box-shadow:0 0 0 2px var(--glow)}
+body.noglow .under{box-shadow:0 24px 60px 14px transparent}
+.knob{left:533px;top:101px;width:180px;height:184px}
+.knob:after{inset:0 3px 1px 0;border-radius:50%}
+.turn{position:absolute;inset:0;background:url(knob.png) no-repeat;filter:drop-shadow(0 9px 7px rgba(0,0,0,.65));transition:transform .08s,filter .2s}
+.knob:hover .turn{filter:brightness(1.12) drop-shadow(0 9px 7px rgba(0,0,0,.65))}
+.knob:active .turn{transform:translateY(6px);filter:brightness(.92) drop-shadow(0 3px 3px rgba(0,0,0,.65))}
+.menu{position:absolute;left:545px;top:292px;width:170px;padding:6px;border-radius:12px;background:#1b1b21;border:1px solid #3b3a45;box-shadow:0 14px 30px #000b;z-index:3;
+ opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s,transform .18s}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu button{display:block;width:100%;padding:10px 14px;text-align:left;font-size:19px;background:none;border-radius:8px}
+.menu button:hover{background:#2b2a34}
+#device[hidden]{display:none}
+.fade>#device{transform:none}
+#device button{font-family:inherit;color:#f1f0f5;cursor:pointer;transition:background .2s,border-color .2s,transform .08s}
+.box{background:#1b1b21;border:1px solid #3a3944;border-radius:11px}
+#device button.box:hover{border-color:var(--glow)}#device button.box:active{transform:scale(.98)}
+.chev{width:11px;height:11px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-top:-5px;transition:transform .2s}
+.open>.chev,.open>button>.chev{transform:rotate(225deg);margin-top:5px}
+.plabel{position:absolute;right:428px;top:63px;font-size:19px}
+.select{position:absolute;height:57px;width:285px;right:115px;top:45px}
+.select>button{width:100%;height:100%;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:21px}
+.list{position:absolute;left:0;right:0;top:calc(100% + 6px);padding:6px;z-index:5;display:none;max-height:260px;overflow:auto}
+.open>.list{display:block}
+.list button{display:block;width:100%;text-align:left;padding:9px 13px;border:0;border-radius:8px;background:none;font-size:19px}
+.list button:hover{background:#2b2a34}
+#profile .list button{display:flex;justify-content:space-between;align-items:center}
+.del{padding:0 8px;border-radius:6px;font-size:16px;line-height:24px;color:#8b8a93}
+.del:hover{color:#fff;background:#4a2530}.del.sure{color:#fff;background:#b3364a}
+.plus{position:absolute;right:34px;top:45px;width:60px;height:57px;font-size:32px;font-weight:300}
+#panel{position:absolute;right:23px;top:146px;bottom:89px;width:416px;background:rgba(17,17,24,.82);border:1px solid #2b2b36;border-radius:20px}
+#panel>*{position:absolute;left:43px;width:331px}
+.cap1{font-size:18px}.line{height:1px;background:#33323b}
+#title{font-size:38px;font-weight:600;top:82px}
+#assigned{top:157px;font-size:20px;color:#c4c3cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel .layer{left:43px;top:249px;right:auto;width:337px;height:56px}
+#panel .primary{left:39px;width:342px;bottom:40px;height:63px;font-size:21px;background:var(--tint);border:2px solid var(--glow);border-radius:13px;display:flex;align-items:center;justify-content:center;gap:17px}
+#editor{top:202px;bottom:100px;overflow:auto;display:none}
+#panel.editing #editor{display:block}#panel.editing .viewonly{display:none}
+.row>button{width:100%;height:50px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:20px;margin-bottom:8px}
+.body{display:none;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.row.open .body{display:flex}
+.chip{padding:9px 0;width:161px;font-size:17px;background:#222229;border:1px solid #3a3944;border-radius:9px}
+.chip.mod{width:76px}#device .chip.on{background:var(--tint2);border-color:var(--glow)}
+.capture{width:100%;height:54px;font-size:19px}
+#panel .actions{display:none;gap:11px;bottom:27px;height:58px}
+#panel.editing .actions{display:flex}
+.actions button{flex:1;font-size:21px}
+#panel.busy .actions button{opacity:.6;pointer-events:none}
+.actions .bind{background:var(--tint);border:2px solid var(--glow);border-radius:11px}
+#panel .close{display:none;left:auto;width:36px;right:18px;top:14px;height:36px;background:none;border:0;font-size:22px}
+#panel.editing .close{display:block}
+#modal,#resmodal{position:absolute;inset:34px 0 0 0;z-index:20;background:rgba(5,5,8,.66);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
+#modal.open,#resmodal.open{opacity:1;visibility:visible}
+#modal form,#resmodal form{width:460px;padding:30px;background:#15151c;border:1px solid #34333e;border-radius:20px;box-shadow:0 30px 70px #000c}
+#modal h2,#resmodal h2{font-size:27px;font-weight:600;margin-bottom:22px}
+#modal label,#resmodal label{display:block;font-size:15px;font-weight:500;color:#aaa9b4;margin-bottom:9px}
+#modal input,#resmodal input{width:100%;height:54px;padding:0 17px;font:inherit;font-size:20px;color:#fff;background:#1b1b21;border:1px solid #3a3944;border-radius:11px;outline:none;user-select:text}
+#modal input:focus,#resmodal input:focus{border-color:var(--glow);box-shadow:0 0 0 3px color-mix(in srgb,var(--glow) 25%,transparent)}
+#modal .err,#resmodal .err{height:30px;padding-top:6px;font-size:15px;color:#ff7b8a}
+#modal .btns,#resmodal .btns{display:flex;gap:11px;margin-top:6px}
+#modal button,#resmodal button{flex:1;height:54px;font:inherit;font-size:19px;color:#f1f0f5;background:#1b1b21;border:1px solid #3a3944;border-radius:11px;cursor:pointer}
+#modal button[type=submit],#resmodal button[type=submit]{background:var(--tint);border:2px solid var(--glow)}
+#modal button:hover,#resmodal button:hover{border-color:var(--glow)}
+#fps{position:fixed;left:8px;bottom:8px;z-index:30;padding:8px 12px;border-radius:8px;background:#000d;color:#7dffa8;font:13px Consolas,monospace;display:none;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 20px;background:#3a1a22;border:1px solid #d9485a;border-radius:10px;color:#fff;font-size:15px;display:none;z-index:10}
+#mix{position:absolute;left:34px;right:24px;top:150px;bottom:40px;display:flex;flex-direction:column;gap:22px}
+#mix[hidden]{display:none}
+#mix button{font-family:inherit;color:#f1f0f5;cursor:pointer}
+.tile{background:rgba(18,18,25,.9);border:1px solid #2b2b36;border-radius:18px}
+.row2{display:flex;gap:26px;flex:none;position:relative;z-index:4}
+.dev{flex:1;min-width:0;height:100px;display:flex;align-items:center;gap:34px;padding:0 24px 0 32px}
+.dev>svg,.ico{width:38px;height:38px;flex:none;stroke-width:2}
+.dev>div{flex:1;min-width:0}.dev b{display:block;font-size:19px;font-weight:600;margin:0 0 6px}
+#mix .select{position:relative;right:auto;top:auto;width:100%;height:46px}
+#mix .select>button{font-size:17px;gap:12px}#mix .select>button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mix .list button{font-size:17px;background:none}#mix .list button:hover{background:#2b2a34}
+.master{height:96px;flex:none;display:flex;align-items:center;gap:30px;padding:0 26px 0 36px}
+.master h3{font-size:23px;font-weight:600;width:200px;flex:none}
+.vol{-webkit-appearance:none;appearance:none;flex:1;min-width:60px;height:12px;border-radius:6px;outline:none;cursor:pointer;
+ background:linear-gradient(90deg,var(--glow) var(--p),#34333e var(--p))}
+.vol::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #6d6c7a;box-sizing:border-box;box-shadow:0 2px 6px #0009}
+.pct{width:64px;flex:none;text-align:right;font-size:19px;font-weight:600}
+#mix .mute{width:56px;height:50px;flex:none;display:grid;place-items:center;background:#1b1b21;border:1px solid #3a3944;border-radius:11px}
+#mix .mute svg{width:24px;height:24px;stroke-width:1.8}
+#mix .mute:hover,#mix .big:hover{border-color:var(--glow)}
+#mix .mute.on{background:#4a2030;border-color:#ff7b8a;color:#ff9aa6}
+.low{flex:1;min-height:0;display:flex;gap:26px}
+.apps{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 24px}
+.head{display:flex;align-items:center;gap:20px;height:84px;flex:none;border-bottom:1px solid #2b2b36}
+.head h3{font-size:23px;font-weight:600;flex:1}
+#mix #sort{width:190px;flex:none}
+#apps{flex:1;overflow:auto;min-height:0}
+.app{display:flex;align-items:center;gap:22px;height:68px;border-bottom:1px solid #24242d}
+.app img,.letter{width:40px;height:40px;flex:none;border-radius:8px}
+.letter{display:grid;place-items:center;color:var(--on-glow);background:var(--glow);border-radius:50%;font-weight:700;font-size:19px}
+.app .nm{width:190px;flex:none;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty-apps{padding:30px 0;font-size:18px;color:#8f8d9c}
+.side{width:400px;flex:none;display:flex;flex-direction:column;gap:22px}
+.mic{padding:0 34px 26px}.mic .head{margin-bottom:18px}
+.mic .lbl{display:flex;justify-content:space-between;font-size:19px;margin-bottom:18px}
+.mic .vol{display:block;width:100%;margin-bottom:28px}
+#mix .big{width:100%;height:62px;font-size:19px;background:#1b1b21;border:1px solid #3a3944;border-radius:11px}
+#mix .big.on{background:#4a2030;border-color:#ff7b8a}
+.knobstep{padding:22px 34px 28px}.knobstep h3{font-size:21px;font-weight:600}
+.knobstep small{display:block;font-size:15px;color:#9d9ba8;margin:6px 0 18px}
+.steps{display:flex;gap:10px}
+#mix .steps button{flex:1;height:50px;font-size:18px;background:#1b1b21;border:1px solid #3a3944;border-radius:11px}
+#mix .steps button.on{background:var(--tint);border:2px solid var(--glow)}
+#mix #knobmix{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0;background:none;border:0;font-size:21px;font-weight:600}
+#knobmix i{width:54px;height:30px;border-radius:15px;background:#3a3944;position:relative;transition:background .2s}
+#knobmix i::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+#knobmix.on i{background:var(--glow)}#knobmix.on i::after{transform:translateX(24px);background:var(--on-glow)}
+#mix .knobstep #knobnote{display:block;margin:6px 0 14px}
+.knobstep .steps,.knobstep h3{transition:opacity .2s}.knobstep.off .steps,.knobstep.off h3{opacity:.4}.knobstep.off .steps{pointer-events:none}
+#extras{position:absolute;left:34px;right:24px;top:150px;bottom:20px;overflow-y:auto}
+#extras[hidden]{display:none}
+#extras button{font-family:inherit;color:#f1f0f5;cursor:pointer}
+.group{margin-bottom:14px;padding:0;overflow:hidden}
+#extras .ghead{width:100%;height:76px;display:flex;align-items:center;gap:16px;padding:0 26px;background:none;border:0;font-size:23px;font-weight:600;text-align:left}
+.xico{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:13px;background:#15151d;overflow:hidden}
+.xico svg{width:32px;height:32px;fill:none;stroke:var(--glow);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.xico img{width:40px;height:40px;display:block}
+.ghead small{font-size:15px;font-weight:400;color:#9d9ba8}.ghead .chev{margin-left:auto;transition:transform .3s}
+.group.open .ghead .chev{transform:rotate(225deg)}
+.gbody{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.4,0,.2,1),visibility 0s .3s}
+.gbody>div{min-height:0;overflow:hidden;opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .3s}
+.group.open .gbody{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s cubic-bezier(.4,0,.2,1),visibility 0s}
+.group.open .gbody>div{opacity:1;transform:none;transition:opacity .3s .05s,transform .3s}
+.xrow{display:flex;align-items:center;gap:12px;min-height:92px;padding:16px 20px 16px 26px;border-top:1px solid #2b2a34}
+.xrow .info{flex:1;min-width:0}.xrow h4{font-size:20px;font-weight:600;margin:0}
+.xrow .note{font-size:15px;color:#9d9ba8;margin-top:5px}.xrow .note b{color:var(--glow);font-weight:600}
+#extras .go{width:130px;height:52px;padding:0;text-align:center;justify-content:center;font-size:18px;background:var(--tint);border:2px solid var(--glow);border-radius:11px}
+#extras .gear{width:54px;height:52px;padding:0;flex:none;display:grid;place-items:center;justify-content:center;background:#1b1b21;border:1px solid #3a3944;border-radius:11px}
+#extras .gear:hover{border-color:var(--glow)}#extras .xrow button:active{transform:scale(.97)}
+#extras button:disabled{opacity:.5;cursor:default}
+.gear svg{width:28px;height:28px;stroke-width:2}
+#resmodal [hidden]{display:none}
+#resmodal .hint{white-space:pre-line;font-size:15px;line-height:1.45;color:#9d9ba8;margin-bottom:18px}
+#modal .select,#resmodal .select{position:relative;right:auto;top:auto;width:100%;height:52px;margin-bottom:18px}
+#modal .select>button,#resmodal .select>button{flex:none;width:100%;height:100%;display:flex;justify-content:space-between;align-items:center;padding:0 17px}
+#modal .select .list,#resmodal .select .list{max-height:230px}
+#modal .list button,#resmodal .list button{display:block;flex:none;width:100%;height:auto;text-align:left;padding:9px 13px;border:0;background:none;font-size:18px}
+#modal .list button:hover,#resmodal .list button:hover{background:#2b2a34}
+#resmodal form .btns button{cursor:pointer}
+/* ползунки во всей программе: без белой дорожки, тёмно-фиолетовые */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none}
+::-webkit-scrollbar-thumb{min-height:44px;background:var(--scroll);background-clip:padding-box;border:3px solid transparent;border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background-color:var(--scroll2)}
+::-webkit-scrollbar-thumb:active{background-color:var(--scroll3)}
+#profiles[hidden]{display:none}
+#profiles button{font-family:inherit;color:#f1f0f5;cursor:pointer}
+#pcreate{position:absolute;right:23px;top:74px;width:270px;height:62px;font-size:19px;background:var(--tint);border:2px solid var(--glow);border-radius:13px}
+#pcreate b{font-size:24px;font-weight:400;margin-right:8px}
+#pbox{position:absolute;left:34px;right:614px;top:160px;max-height:calc(100% - 220px);display:flex;flex-direction:column;background:rgba(17,17,24,.82);border:1px solid #2b2b36;border-radius:20px;overflow:hidden}
+.phead{display:flex;justify-content:space-between;align-items:center;padding:19px 26px 16px;border-bottom:1px solid #2b2a34;font-size:14px;font-weight:600;letter-spacing:.12em;color:#9d9ba8}
+#pcount{letter-spacing:0;font-size:15px;min-width:30px;padding:2px 9px;text-align:center;background:#1b1b21;border:1px solid #33323e;border-radius:20px}
+#plist{position:relative;min-height:0;overflow-y:auto;overflow-anchor:none;padding:10px}
+#pmark{position:absolute;left:10px;right:10px;top:0;height:76px;border:1px solid var(--glow);border-radius:13px;background:var(--tint);box-shadow:0 0 18px color-mix(in srgb,var(--glow) 22%,transparent);pointer-events:none;transition:transform .32s cubic-bezier(.3,1.25,.45,1)}
+.pcard{position:relative;display:flex;align-items:center;gap:18px;height:76px;padding:0 18px 0 14px;border-radius:13px;cursor:pointer;overflow:hidden;transition:background .2s,transform .12s,height .22s,opacity .22s}
+.pcard+.pcard::before{content:"";position:absolute;left:80px;right:14px;top:0;height:1px;background:#26252f;transition:opacity .2s}
+.pcard.sel::before,.pcard.sel+.pcard::before{opacity:0}
+.pcard:not(.sel):hover{background:#1b1b23}.pcard:active{transform:scale(.985)}
+.pcard.in{animation:pin .34s ease}.pcard.out{height:0;opacity:0;transform:translateX(-30px);pointer-events:none}
+@keyframes pin{from{height:0;opacity:0;transform:translateX(-30px)}to{height:76px;opacity:1;transform:none}}
+.picon{width:52px;height:52px;flex:none;display:grid;place-items:center;border:1px solid #33323e;border-radius:11px;background:#17171f;transition:border-color .25s,color .25s,transform .25s}
+.pcard:hover .picon{transform:scale(1.07)}.pcard.on .picon{color:var(--glow);border-color:color-mix(in srgb,var(--glow) 55%,#33323e)}
+#profiles svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#profiles .picon svg{width:28px;height:28px}
+.pcard h4{font-size:19px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard small{display:block;font-size:14px;color:#9d9ba8;margin-top:4px}
+.pcard .info{flex:1;min-width:0}
+.pcheck{color:var(--on-glow);width:28px;height:28px;margin-right:8px;border-radius:50%;background:var(--glow);display:grid;place-items:center;font-size:16px;animation:pop .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-60deg)}to{transform:none}}
+#profiles .pmore{width:44px;height:34px;padding:0;border:0;background:none;font-size:22px;letter-spacing:2px;text-align:center;justify-content:center;border-radius:9px}
+#profiles .pmore:hover{background:#2b2a34}
+#profiles .pgo{position:absolute;right:68px;top:18px;z-index:3;width:130px;height:40px;font-size:16px;background:var(--tint);border:1px solid var(--glow);border-radius:9px;animation:pgo .18s ease}
+@keyframes pgo{from{opacity:0;transform:translateX(16px)}}
+#profiles button{transition:transform .12s,border-color .2s,background .2s,box-shadow .2s}
+#profiles button:not(:disabled):hover{border-color:var(--glow)}
+#profiles button:not(:disabled):active{transform:scale(.93)}
+#profiles #pcreate:hover{box-shadow:0 0 20px color-mix(in srgb,var(--glow) 40%,transparent)}
+#pset.swap>:not(input[type=file]){animation:pswap .28s ease}
+@keyframes pswap{from{opacity:0;transform:translateY(8px)}}
+#profiles #picons button.pick{animation:pick .34s ease}
+@keyframes pick{40%{transform:scale(1.12)}}
+#pset{position:absolute;right:23px;top:160px;width:570px;padding:28px 30px 30px}
+#pset h3{font-size:25px;font-weight:600;padding-bottom:18px;border-bottom:1px solid #2b2a34}
+#pset label{display:block;font-size:17px;margin:20px 0 9px}
+#prename{width:100%;height:50px;padding:0 17px;font:inherit;font-size:18px;color:#f1f0f5;background:#1b1b21;border:1px solid #3a3944;border-radius:10px;outline:none}
+#prename:focus{border-color:var(--glow)}
+#picons{display:flex;justify-content:space-between}
+#profiles #picons button{width:84px;height:70px;display:grid;place-items:center;justify-content:center;padding:0;background:#17171f;border:1px solid #33323e;border-radius:11px}
+#profiles #picons button.on{background:var(--tint);border:2px solid var(--glow)}
+.pacts{display:flex;gap:11px;margin-top:28px;padding-top:24px;border-top:1px solid #2b2a34}
+#profiles .pacts button{flex:1;height:52px;padding:0;text-align:center;justify-content:center;font-size:17px;background:#1b1b21;border:1px solid #3a3944;border-radius:10px}
+#profiles #pdel{color:#ff6b72;border-color:#5a2a32;background:#251418}
+#profiles button:disabled{opacity:.4;cursor:default}
+#layerbox{position:absolute;left:39px;width:342px;top:322px;font-size:16px;color:#9d9ba8}
+#layerbox .cap1{position:static;display:block;margin:22px 0 9px;font-weight:500}
+#onpad.on{color:var(--glow)}
+#device #layerbox button{display:block;width:100%;height:46px;margin-top:10px;font-size:17px;background:#1b1b21;border:1px solid #3a3944;border-radius:10px;text-align:center}
+#device #layerbox button:hover,#device #layerbox button.wait{border-color:var(--glow)}
+#settings{position:absolute;left:34px;right:24px;top:150px;bottom:20px;overflow-y:auto}
+#settings[hidden]{display:none}
+#settings .ghead{width:100%;height:76px;display:flex;align-items:center;gap:16px;padding:0 26px;background:none;border:0;font-family:inherit;font-size:23px;font-weight:600;color:#f1f0f5;text-align:left;cursor:pointer}
+#autostart .sw{margin-left:auto;flex:none;width:54px;height:30px;border-radius:15px;background:#3a3944;position:relative;transition:background .2s}
+#autostart .sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+#autostart.on .sw{background:var(--glow)}#autostart.on .sw::after{transform:translateX(24px);background:var(--on-glow)}
+#settings .lrow{width:100%;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 92px;background:none;border:0;border-top:1px solid #23222c;font-family:inherit;font-size:20px;color:#f1f0f5;cursor:pointer;transition:background .2s}
+#settings .lrow:hover{background:#1b1b23}
+.lrow i{width:22px;height:22px;border-radius:50%;border:2px solid #4a4956;transition:border .15s}
+ .lrow.on i{border:7px solid var(--glow)}
+.swatches{display:flex;flex-wrap:wrap;gap:22px;padding:22px 28px 24px 92px;border-top:1px solid #23222c}
+#settings .swatches button{width:46px;height:46px;padding:0;border-radius:50%;cursor:pointer;background:var(--c);border:3px solid #17171f;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s,transform .15s}
+#settings .swatches button:hover{transform:scale(1.1)}#settings .swatches button.on{box-shadow:0 0 0 2px var(--c),0 0 16px var(--c)}
+#settings .swatches [data-theme="none"]{--c:#8a8996;background:linear-gradient(135deg,transparent 46%,#8a8996 46% 54%,transparent 54%),#1b1b23;box-shadow:inset 0 0 0 2px #4a4956}
+#settings .swatches [data-theme="none"].on{box-shadow:0 0 0 2px var(--c)}
+#settings .swatches [data-theme="custom"]{--c:#fff;background:conic-gradient(#ef4444,#eab308,#22c55e,#38bdf8,#3563f5,#8b4dff,#ec4899,#ef4444)}
+#picker{display:flex;gap:28px;padding:0 28px 26px 92px}#picker[hidden]{display:none}
+#sv,#hue{position:relative;cursor:crosshair;touch-action:none;border:1px solid #3a3944}
+#sv{width:340px;height:190px;border-radius:13px}
+.pside{display:flex;flex-direction:column;justify-content:space-between;width:300px;padding:6px 0}
+#hue{height:18px;border-radius:9px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+#sv i,#hue i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000a,0 2px 6px #0009;pointer-events:none}
+#hue i{top:50%}
+.hexrow{display:flex;gap:14px}#preview{width:52px;height:52px;flex:none;border-radius:11px;background:var(--glow);border:1px solid #3a3944}
+#hex{flex:1;min-width:0;height:54px;padding:0 17px;font:inherit;font-size:19px;color:#f1f0f5;background:#1b1b21;border:1px solid #3a3944;border-radius:11px;outline:none;user-select:text;text-transform:uppercase}
+#hex:focus{border-color:var(--glow)}
+.srow{display:flex;align-items:center;justify-content:space-between;height:82px;padding:0 28px 0 92px;font-size:20px;font-weight:500}
+.srow{border-top:1px solid #23222c}
+#settings .srow button{width:300px;height:52px;font-family:inherit;font-size:18px;color:#f1f0f5;cursor:pointer;background:#1b1b21;border:1px solid #3a3944;border-radius:11px;transition:border-color .2s,background .2s,transform .12s}
+#settings .srow button:hover{border-color:var(--glow)}#settings .srow button:active{transform:scale(.96)}
+#settings .srow button.wait{border-color:var(--glow);background:var(--tint)}
+/* перевод длиннее английского: заголовок в одну строку, список сортировки шире */
+html[lang="ru"] #mix .master h3{white-space:nowrap}
+html[lang="ru"] #mix #sort{width:250px}
+#applist .gone,.addbar button,#linkform button{font:inherit;color:#f1f0f5;background:#1b1b21;border:1px solid #3a3944;border-radius:11px;cursor:pointer;transition:border-color .2s,transform .12s}
+#applist .gone{flex:none;width:48px;height:48px;margin-left:10px;color:#ff7b8a}
+.addbar,#linkform{display:flex;gap:12px;padding:18px 24px;border-top:1px solid #23222c}
+#linkform[hidden]{display:none}
+.addbar button,#linkform button{height:48px;padding:0 22px;font-size:17px}
+#applist .gone:hover,.addbar button:hover,#linkform button:hover{border-color:var(--glow)}
+#applist .gone:active,.addbar button:active{transform:scale(.95)}
+#linkform input{height:48px;min-width:0;flex:1;padding:0 15px;font:inherit;font-size:17px;color:#fff;background:#1b1b21;border:1px solid #3a3944;border-radius:11px;outline:none;user-select:text}
+#linkform input:focus{border-color:var(--glow)}
+#extras .xrow>.xico{margin-right:6px}
+#tour{position:absolute;inset:34px 0 0 0;z-index:30;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#tour.open{opacity:1;visibility:visible}
+#tour .hole{position:absolute;border:2px solid var(--glow);border-radius:14px;box-shadow:0 0 0 3000px rgba(4,4,7,.72);transition:left .3s,top .3s,width .3s,height .3s}
+#tour .card{position:absolute;width:390px;box-sizing:border-box;padding:20px 22px;background:#17171d;border:1px solid #3a3944;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#f1f0f5;transition:left .3s,top .3s}
+#tour small{display:block;color:#8f8d9b;font-size:14px}
+#tour h3{margin:4px 0 8px;font-size:21px}
+#tour .txt{font-size:16.5px;line-height:1.5;color:#c6c4d0}
+#tour label{display:flex;align-items:center;gap:10px;margin:16px 0 14px;font-size:15px;color:#a5a3b0;cursor:pointer}
+#tour label input{width:17px;height:17px;margin:0;accent-color:#8b86a8;cursor:pointer}
+#tour button{width:100%;height:46px;font:inherit;font-size:17px;color:#fff;background:#3d3d45;border:2px solid var(--glow);border-radius:11px;cursor:pointer}
+#tour button:active{transform:scale(.97)}
+</style></head><body>
+<div id="toast"></div>
+<div id="fps"></div>
+<div id="stage">
+ <header id="bar"><div class="badge">M</div><div class="name">MacroPad Manager</div>
+  <div class="win">
+   <button data-w="min"><svg viewBox="0 0 20 20"><path d="M1 10h18"/></svg></button>
+   <button data-w="max"><svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="2"/></svg></button>
+   <button data-w="close"><svg viewBox="0 0 20 20"><path d="M2 2l16 16M18 2L2 18"/></svg></button>
+  </div></header>
+ <aside>
+  <div class="logo"><svg width="55" height="60" style="stroke-width:4.5"><path d="M22 3l24 3q7 1 5 8l-9 37q-2 7-9 6l-23-3q-7-1-5-8L13 8q2-6 9-5z"/><path d="M21 40l5-21" style="stroke-width:6"/><path d="M27 24l5 4-6 4z" style="fill:currentColor;stroke-width:1.5"/></svg><div>MACROPAD<br>MANAGER</div></div>
+  <nav></nav>
+  <div class="status" id="status"><i class="dot"></i>Device<i class="sep"></i><span>Not connected</span></div>
+ </aside>
+ <div id="smoke"></div>
+ <main id="main"><h1></h1><p></p><div id="pad"><div class="under"></div><div class="case"></div></div><div id="over"></div>
+ <div id="mix" hidden>
+  <div class="row2">
+   <div class="tile dev"><svg viewBox="0 0 38 38"><path d="M5 15h6l8-7v22l-8-7H5z"/><path d="M24 13q5 6 0 12"/></svg><div><b>Output Device</b><div class="select" id="outdev"><button class="box"><span>—</span><i class="chev"></i></button><div class="list box"></div></div></div></div>
+   <div class="tile dev"><svg viewBox="0 0 38 38"><rect x="14" y="4" width="10" height="20" rx="5"/><path d="M8 18q0 11 11 11t11-11M19 29v6M13 35h12"/></svg><div><b>Input Device</b><div class="select" id="indev"><button class="box"><span>—</span><i class="chev"></i></button><div class="list box"></div></div></div></div>
+  </div>
+  <div class="tile master" data-key="master"><svg class="ico" viewBox="0 0 38 38"><path d="M5 15h6l8-7v22l-8-7H5z"/><path d="M24 13q5 6 0 12"/></svg><h3>Master Volume</h3><input class="vol" type="range" min="0" max="100"><span class="pct"></span><button class="mute"></button></div>
+  <div class="low">
+   <div class="tile apps"><div class="head"><h3>Application Volume</h3><div class="select" id="sort"><button class="box"><span></span><i class="chev"></i></button><div class="list box"></div></div></div><div id="apps"></div></div>
+   <div class="side">
+    <div class="tile mic" data-key="mic"><div class="head"><svg class="ico" viewBox="0 0 38 38"><rect x="14" y="4" width="10" height="20" rx="5"/><path d="M8 18q0 11 11 11t11-11M19 29v6M13 35h12"/></svg><h3>Microphone</h3></div>
+     <div class="lbl">Mic Volume<span class="pct"></span></div><input class="vol" type="range" min="0" max="100"><button class="big mute-mic">Mute Microphone</button></div>
+    <div class="tile knobstep"><button id="knobmix" role="switch"><span>Knob mixer</span><i></i></button><small id="knobnote"></small><h3>Knob step</h3><small>Volume change per click of the knob</small><div class="steps"></div></div>
+   </div>
+  </div>
+ </div>
+ <div id="settings" hidden>
+  <div class="tile group"><button class="ghead"><span class="xico"><svg viewBox="0 0 36 36"><path d="M3 9h30v18H3zM9 15h.1M15 15h.1M21 15h.1M27 15h.1M11 21h14"/></svg></span><span>Layer Shortcuts</span><small>Switch layers from your keyboard</small><i class="chev"></i></button>
+   <div class="gbody"><div><div class="srow"><span>Layer 1</span><button data-layer="1"></button></div><div class="srow"><span>Layer 2</span><button data-layer="2"></button></div><div class="srow"><span>Layer 3</span><button data-layer="3"></button></div></div></div></div>
+  <div class="tile group"><button class="ghead"><span class="xico"><svg viewBox="0 0 36 36"><path d="M13 27h10M15 32h6M12 22c-2-2-4-4-4-9a10 10 0 0 1 20 0c0 5-2 7-4 9l-1 3H13z"/></svg></span><span>Button Lighting</span><small id="lednote">Backlight mode of the macro pad</small><i class="chev"></i></button>
+   <div class="gbody"><div><button class="lrow" data-led="0"><span>Off</span><i></i></button><button class="lrow" data-led="1"><span>Last pressed key</span><i></i></button><button class="lrow" data-led="2"><span>Color wave</span><i></i></button></div></div></div>
+  <div class="tile group"><button class="ghead"><span class="xico"><svg viewBox="0 0 36 36"><path d="M18 4a14 14 0 1 0 0 28c3 0 3-3 2-4s0-4 3-4h4c3 0 5-2 5-6 0-8-6-14-14-14zM11 17h.1M15 11h.1M22 11h.1"/></svg></span><span>Interface Color</span><small id="themenote">Color of the whole program</small><i class="chev"></i></button>
+   <div class="gbody"><div><div class="swatches"><button data-theme="none" title="No color" aria-label="No color"></button><button data-theme="#e9e9f2" title="White" aria-label="White" style="--c:#e9e9f2"></button><button data-theme="#ef4444" title="Red" aria-label="Red" style="--c:#ef4444"></button><button data-theme="#f97316" title="Orange" aria-label="Orange" style="--c:#f97316"></button><button data-theme="#eab308" title="Yellow" aria-label="Yellow" style="--c:#eab308"></button><button data-theme="#22c55e" title="Green" aria-label="Green" style="--c:#22c55e"></button><button data-theme="#38bdf8" title="Light blue" aria-label="Light blue" style="--c:#38bdf8"></button><button data-theme="#3563f5" title="Blue" aria-label="Blue" style="--c:#3563f5"></button><button data-theme="#8b4dff" title="Violet" aria-label="Violet" style="--c:#8b4dff"></button><button data-theme="custom" title="Custom color" aria-label="Custom color"></button></div><div id="picker" hidden><div id="sv"><i></i></div><div class="pside"><div id="hue"><i></i></div><div class="hexrow"><span id="preview"></span><input id="hex" maxlength="7" spellcheck="false" aria-label="Hex color"></div></div></div></div></div></div>
+  <div class="tile group"><button class="ghead"><span class="xico"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14"/><path d="M4 18h28M18 4c-9 9-9 19 0 28M18 4c9 9 9 19 0 28"/></svg></span><span>Language</span><small id="langnote">English</small><i class="chev"></i></button>
+   <div class="gbody"><div><button class="lrow" data-lang="en"><span>English</span><i></i></button><button class="lrow" data-lang="ru"><span>Русский</span><i></i></button><button class="lrow" data-lang="zh"><span>中文</span><i></i></button></div></div></div>
+  <div class="tile group"><button class="ghead" id="autostart" role="switch" aria-checked="false"><span class="xico"><svg viewBox="0 0 36 36"><path d="M18 5v12M11 9a13 13 0 1 0 14 0"/></svg></span><span>Start with Windows</span><small>Keeps layers and Extras working after a restart</small><i class="sw"></i></button></div>
+  <div class="tile group"><button class="ghead" id="replay"><span class="xico"><svg viewBox="0 0 36 36"><path d="M18 4a14 14 0 1 0 .1 0M13.5 14a4.5 4.5 0 1 1 6.5 4c-1.5 1-2 2-2 3.5M18 27h.1"/></svg></span><span>Show the guide again</span><small>Hints for every section</small></button></div>
+ </div>
+ <div id="profiles" hidden>
+  <button id="pcreate"><b>+</b> Create Profile</button>
+  <div id="pbox"><div class="phead"><span>MY PROFILES</span><span id="pcount"></span></div><div id="plist"><div id="pmark"></div></div></div>
+  <div class="tile" id="pset">
+   <h3>Profile Settings</h3>
+   <label>Profile Name</label><input id="prename" maxlength="24" spellcheck="false">
+   <label>Profile Icon</label><div id="picons"></div>
+   <div class="pacts"><button id="pdup">Duplicate</button><button id="pimport">Import</button><button id="pexport">Export</button><button id="pdel">Delete</button></div>
+   <input type="file" id="pfile" accept=".json" hidden>
+  </div>
+ </div>
+ <div id="extras" hidden>
+  <div class="tile group"><button class="ghead"><span class="xico"><svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="21" rx="4"/><path d="M14 34h12M20 28v6M12 14l5 3.500-5 3.500M21 22h7"/></svg></span>System<small>Windows actions</small><i class="chev"></i></button><div class="gbody"><div>
+    <div class="xrow"><span class="xico" data-icon="res"><svg viewBox="0 0 36 36"><path d="M4 7h28v18H4zM13 31h10M11 16h14M15 12l-4 4 4 4M21 12l4 4-4 4"/></svg></span><div class="info"><h4>Resolution switch</h4><div class="note" id="note-res"></div></div><button class="go" id="go-res">Switch</button><button class="gear" data-f="res" title="Settings"><svg viewBox="0 0 36 36"><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400 4.200 1.300 3-1.700z"/><circle cx="18" cy="18" r="5"/></svg></button></div>
+    <div class="xrow"><span class="xico"><svg viewBox="0 0 36 36"><path d="M14 8a4 4 0 0 1 8 0v9a4 4 0 0 1-8 0zM9 16a9 9 0 0 0 18 0M18 26v6M12 32h12"/></svg></span><div class="info"><h4>Microphone on/off</h4><div class="note" id="note-mic"></div></div><button class="go" id="go-mic">Switch</button><button class="gear" data-f="mic" title="Settings"><svg viewBox="0 0 36 36"><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400 4.200 1.300 3-1.700z"/><circle cx="18" cy="18" r="5"/></svg></button></div>
+    <div class="xrow"><span class="xico"><svg viewBox="0 0 36 36"><path d="M4 6h28v20H4zM12 32h12M9 16h5l3-6 3 12 3-6h4"/></svg></span><div class="info"><h4>Refresh rate switch</h4><div class="note" id="note-hz"></div></div><button class="go" id="go-hz">Switch</button><button class="gear" data-f="hz" title="Settings"><svg viewBox="0 0 36 36"><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400 4.200 1.300 3-1.700z"/><circle cx="18" cy="18" r="5"/></svg></button></div>
+    <div class="xrow"><span class="xico"><svg viewBox="0 0 36 36"><path d="M5 7h26v22H5zM5 13h26M14 17l8 8M22 17l-8 8"/></svg></span><div class="info"><h4>Close a frozen program</h4><div class="note" id="note-kill"></div></div><button class="gear" data-f="kill" title="Settings"><svg viewBox="0 0 36 36"><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400 4.200 1.300 3-1.700z"/><circle cx="18" cy="18" r="5"/></svg></button></div>
+    <div class="xrow"><span class="xico"><svg viewBox="0 0 36 36"><path d="M5 7h26v22H5zM5 23h26M18 11v8M14 16l4 4 4-4"/></svg></span><div class="info"><h4>Minimize all windows</h4><div class="note" id="note-desk"></div></div><button class="gear" data-f="desk" title="Settings"><svg viewBox="0 0 36 36"><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400 4.200 1.300 3-1.700z"/><circle cx="18" cy="18" r="5"/></svg></button></div>
+  </div></div></div>
+  <div class="tile group"><button class="ghead"><span class="xico" data-app="discord"><svg viewBox="0 0 40 40"><path d="M8 25v-5a12 12 0 0 1 24 0v5"/><rect x="6" y="23" width="7" height="11" rx="3"/><rect x="27" y="23" width="7" height="11" rx="3"/></svg></span>Discord<small>Voice and stream</small><i class="chev"></i></button><div class="gbody"><div>
+    <div class="xrow"><span class="xico"><svg viewBox="0 0 36 36"><path d="M14 8a4 4 0 0 1 8 0v9a4 4 0 0 1-8 0zM9 16a9 9 0 0 0 18 0M18 26v6M12 32h12"/></svg></span><div class="info"><h4>Mute microphone</h4><div class="note" id="note-mute"></div></div><button class="gear" data-f="mute" title="Settings"><svg viewBox="0 0 36 36"><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400 4.200 1.300 3-1.700z"/><circle cx="18" cy="18" r="5"/></svg></button></div>
+    <div class="xrow"><span class="xico"><svg viewBox="0 0 36 36"><path d="M6 24v-6a12 12 0 0 1 24 0v6M6 21h5v10H6zM25 21h5v10h-5z"/></svg></span><div class="info"><h4>Deafen (microphone + headphones)</h4><div class="note" id="note-deaf"></div></div><button class="gear" data-f="deaf" title="Settings"><svg viewBox="0 0 36 36"><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400 4.200 1.300 3-1.700z"/><circle cx="18" cy="18" r="5"/></svg></button></div>
+    <div class="xrow"><span class="xico"><svg viewBox="0 0 36 36"><path d="M4 7h28v19H4zM12 32h12M18 21v-9M14 16l4-4 4 4"/></svg></span><div class="info"><h4>Stream on/off</h4><div class="note" id="note-stream"></div></div><button class="gear" data-f="stream" title="Settings"><svg viewBox="0 0 36 36"><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400 4.200 1.300 3-1.700z"/><circle cx="18" cy="18" r="5"/></svg></button></div>
+  </div></div></div>
+  <div class="tile group"><button class="ghead"><span class="xico"><svg viewBox="0 0 36 36"><path d="M5 5h11v11H5zM20 5h11v11H20zM5 20h11v11H5zM25.5 20v11M20 25.5h11"/></svg></span>Programs and links<small>Open with one button</small><i class="chev"></i></button><div class="gbody"><div>
+    <div id="applist"></div>
+    <div class="addbar"><button id="addprog">+ Add program</button><button id="addlink">+ Add link</button></div>
+    <form id="linkform" autocomplete="off" hidden><input id="linkname" maxlength="40" placeholder="Name"><input id="linkurl" placeholder="youtube.com"><button type="submit">Add</button></form>
+  </div></div></div>
+ </div>
+ <div id="device">
+  <span class="plabel">PROFILE</span>
+  <div class="select" id="profile"><button class="box"><span></span><i class="chev"></i></button><div class="list box"></div></div>
+  <button class="plus box" id="add"><svg width="22" height="22" style="display:block;margin:auto;stroke-width:1.6"><path d="M11 1v20M1 11h20"/></svg></button>
+  <section id="panel">
+   <span class="cap1" style="top:38px">SELECTED BUTTON</span><i class="line" style="top:70px"></i>
+   <div id="title"></div><i class="line" style="top:139px"></i>
+   <div id="assigned"></div><i class="line" style="top:189px"></i>
+   <span class="cap1 viewonly" style="top:214px;font-weight:500">LAYER</span>
+   <div class="select layer viewonly" id="layer"><button class="box"><span></span><i class="chev"></i></button><div class="list box"></div></div>
+   <div id="layerbox" class="viewonly"><div id="onpad"></div><button id="uselayer">Switch to this layer</button></div>
+   <button class="primary viewonly" id="edit"><svg width="27" height="27"><path d="M3 24l1.500-6L18 4.500a3 3 0 014.500 4.500L9 22.500zM15.500 7l4.500 4.500"/></svg>Edit assignment</button>
+   <div id="editor"></div>
+   <div class="actions"><button class="bind" id="bind">Bind</button><button class="box" id="unbind">Unbind</button></div>
+   <button class="close" id="cancel">✕</button>
+  </section>
+ </div></main>
+ <div id="resmodal"><form autocomplete="off">
+  <h2></h2>
+  <div data-for="mine" hidden><label>Name</label><input id="appname" maxlength="40" style="margin-bottom:18px"></div>
+  <div data-for="res">
+   <label>FIRST RESOLUTION</label><div class="select" id="ra"><button type="button" class="box"><span></span><i class="chev"></i></button><div class="list box"></div></div>
+   <label>SECOND RESOLUTION</label><div class="select" id="rb"><button type="button" class="box"><span></span><i class="chev"></i></button><div class="list box"></div></div>
+  </div>
+  <div data-for="term">
+   <label>TERMINAL</label><div class="select" id="rt"><button type="button" class="box"><span></span><i class="chev"></i></button><div class="list box"></div></div>
+  </div>
+  <div class="hint"></div>
+  <label>LAYER</label><div class="select" id="rl"><button type="button" class="box"><span></span><i class="chev"></i></button><div class="list box"></div></div>
+  <label>MACROPAD BUTTON</label><div class="select" id="rk"><button type="button" class="box"><span></span><i class="chev"></i></button><div class="list box"></div></div>
+  <div class="err"></div>
+  <div class="btns"><button type="button" id="rescancel">Cancel</button><button type="submit">Save</button></div>
+ </form></div>
+ <div id="modal"><form autocomplete="off">
+  <h2>New profile</h2><label for="pname">PROFILE NAME</label>
+  <input id="pname" maxlength="24" placeholder="Games, Work, OBS…" spellcheck="false">
+  <div class="err"></div>
+  <div class="btns"><button type="button">Cancel</button><button type="submit">Create</button></div>
+ </form></div>
+</div>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script>
+const pages=[
+ ["Device","",0,'<rect x="1" y="5" width="34" height="25" rx="4"/><path d="M8.500 12.500h.1M27.500 12.500h.1M8.500 22.500h.1M15 22.500h.1M21 22.500h.1M27.500 22.500h.1" style="stroke-width:5"/>'],
+ ["Audio Mixer","Manage system and application audio levels.",73,'<path d="M7 4v13M7 24v7M18 4v17M18 28v3M29 4v7M29 18v13"/><circle cx="7" cy="20.500" r="3.500"/><circle cx="18" cy="24.500" r="3.500"/><circle cx="29" cy="14.500" r="3.500"/>'],
+ ["Profiles","Create and manage macro pad profiles.",140,'<path d="M18 5l14 7-14 7-14-7zM4 18.500l14 7 14-7M4 25l14 7 14-7"/>'],
+ ["Extras","Special actions for your macro pad.",208,'<path d="M21 4L8 21h9l-2 11 13-17h-9z"/>'],
+ ["Settings","",275,'<circle cx="18" cy="18" r="5"/><path d="M15.500 3h5l1 4.300 3 1.700 4.200-1.300 2.500 4.400-3.200 3v3.700l3.200 3-2.500 4.400-4.200-1.300-3 1.700-1 4.400h-5l-1-4.400-3-1.700-4.200 1.300-2.500-4.400 3.200-3v-3.700l-3.200-3 2.500-4.400L11 9l3.500-1.700z"/>']];
+const $=s=>document.querySelector(s), nav=$("nav"), main=$("#main");
+const pad=$("#pad"), el=(tag,cls,css,html="")=>{const e=document.createElement(tag);e.className=cls;e.style.cssText=css;e.innerHTML=html;pad.append(e);return e};
+const menu=el("div","menu","");
+function select(e){pad.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));e.classList.add("sel");menu.classList.remove("open")}
+const keys=[[54,56],[213,56],[367,56],[54,213],[213,213],[367,213]].map(([x,y],i)=>{
+ const k=el("button","key",`left:${x}px;top:${y}px;width:${i%3===2?144:i%3?143:146}px;height:143px`,
+  `<span class="well"><span class="cap" style="background-position:${-x-4}px ${-y}px"></span></span>`);
+ k.onclick=()=>{select(k);choose(i+1)};return k});
+const knob=el("button","knob","",'<span class="turn"></span>');
+knob.onclick=e=>{e.stopPropagation();closeLists();menu.classList.toggle("open")};
+["Turn left","Press","Turn right"].forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;
+ b.onclick=e=>{e.stopPropagation();select(knob);choose([13,14,15][i])};menu.append(b)});
+addEventListener("click",()=>menu.classList.remove("open"));
+select(keys[0]);
+function show(i){
+ [...nav.children].forEach((b,j)=>b.classList.toggle("on",i===j));
+ main.classList.add("fade");
+ setTimeout(()=>{$("h1").textContent=pages[i][0];$("p").textContent=pages[i][1];pad.hidden=i!==0;$("#over").hidden=i!==0;$("#device").hidden=i!==0;mixerTab(i===1);extrasTab(i===3);profilesTab(i===2);settingsTab(i===4);tourOpen(i);menu.classList.remove("open");main.classList.remove("fade")},120);
+}
+pages.forEach((pg,i)=>{const b=document.createElement("button");b.style.top=pg[2]+"px";
+ b.innerHTML=`<svg width="36" height="36">${pg[3]}</svg>${pg[0]}`;b.onclick=()=>show(i);nav.append(b)});
+show(0);
+// раскладка как на концепте в любом окне
+function fit(){
+ const st=$("#stage");
+ // 0.88 от макета; Ctrl +/- меняет размер, Ctrl 0 сбрасывает
+ const k=Math.min(1,Math.max(.72,cfg.size||.88));
+ const s=Math.min(innerHeight/977,innerWidth/1609)*k;
+ st.style.width=innerWidth/s+"px";st.style.height=innerHeight/s+"px";
+ st.style.transform=`scale(${s})`;
+ $("#pad").style.top=172+(innerHeight/s-977)*.35+"px";
+}
+function resizeUI(step){
+ cfg.size=step?Math.min(1,Math.max(.72,(cfg.size||.88)+step*.04)):.88;
+ fit();persist();
+}
+addEventListener("keydown",e=>{
+ if(!e.ctrlKey||capturing)return;
+ const d={Equal:1,NumpadAdd:1,Minus:-1,NumpadSubtract:-1,Digit0:0,Numpad0:0}[e.code];
+ if(d!==undefined){e.preventDefault();resizeUI(d)}
+},true);
+addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();resizeUI(e.deltaY<0?1:-1)}},{passive:false});
+addEventListener("resize",fit);
+let py=null;
+function start(){ py.load(t=>{cfg=JSON.parse(t);
+  if(cfg.profiles["Основной"]&&!cfg.profiles.Default){cfg.profiles.Default=cfg.profiles["Основной"];delete cfg.profiles["Основной"];if(cfg.profile==="Основной")cfg.profile="Default";persist()}
+  fit();render();tourOpen(0)});
+ const poll=()=>{py.connected(v=>{$("#status").classList.toggle("ok",v);$("#status span").textContent=v?"Connected":"Not connected"})};
+ poll();setTimeout(poll,600);setInterval(poll,3000);
+}
+if(window.qt)new QWebChannel(qt.webChannelTransport,c=>{py=c.objects.py;py.written.connect(finished);start()});
+else if(new URLSearchParams(location.search).get("token")){
+ const TOKEN=new URLSearchParams(location.search).get("token");
+ const call=(name,...args)=>fetch("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN},body:JSON.stringify(args)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+ const failed=e=>toast("Python did not answer: "+e.message);
+ let queue=Promise.resolve(), told=null; // сохранения идут по порядку
+ py={
+  load:cb=>call("load").then(cb).then(()=>call("note","настройки получены")).catch(failed),
+  save:t=>{queue=queue.then(()=>call("save",t)).catch(failed)},
+  connected:cb=>call("connected").then(v=>{cb(v);if(v!==told){told=v;call("note","макропад "+(v?"Connected":"Not connected"))}},e=>{cb(false);failed(e)}),
+  write:(job,num,bind,layer)=>call("write",num,bind,layer).then(e=>finished(job,e),e=>finished(job,String(e))),
+  audio:()=>call("audio_state"), audioSet:(kind,key,value)=>call("audio_set",kind,key,value), audioDefault:id=>call("audio_default",id),
+  display:()=>call("display_state"), displayToggle:(a,b)=>call("display_toggle",a,b), terminal:k=>call("terminal",k), appIcon:n=>call("app_icon",n), exportProfile:(n,d)=>call("export_profile",n,d), layerState:()=>call("layer_state"), autostart:()=>call("autostart_state"), autostartSet:on=>call("autostart_set",on), ledSet:m=>call("led_set",m), appOpen:n=>call("app_open",n), rateToggle:()=>call("rate_toggle"), itemIcon:k=>call("item_icon",k), pickProgram:()=>call("pick_program"), layerSwitch:(n,c)=>call("layer_switch",n,c),
+  window:a=>call("window",a).catch(failed), move:()=>call("move").catch(failed), resize:edge=>call("resize",edge).catch(failed)
+ };
+ addEventListener("contextmenu",e=>e.preventDefault());
+ setTimeout(start); // настройки объявлены ниже по файлу
+}
+document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>py&&py.window(b.dataset.w));
+$("#bar").onmousedown=e=>{if(py&&e.button===0&&!e.target.closest("button"))e.detail===2?py.window("max"):py.move()};
+// растягивание окна за края (Top=1 Left=2 Right=4 Bottom=8)
+[[1,"left:8px;right:8px;top:0;height:5px","ns"],[8,"left:8px;right:8px;bottom:0;height:5px","ns"],
+ [2,"top:8px;bottom:8px;left:0;width:5px","ew"],[4,"top:8px;bottom:8px;right:0;width:5px","ew"],
+ [3,"left:0;top:0;width:8px;height:8px","nwse"],[12,"right:0;bottom:0;width:8px;height:8px","nwse"],
+ [5,"right:0;top:0;width:8px;height:8px","nesw"],[10,"left:0;bottom:0;width:8px;height:8px","nesw"]]
+.forEach(([edge,css,cur])=>{const d=document.createElement("div");d.className="edge";d.style.cssText=css+`;cursor:${cur}-resize`;
+ d.onmousedown=()=>py&&py.resize(edge);document.body.append(d)});
+
+// ---------- Audio Mixer ----------
+const SPEAKER='<svg viewBox="0 0 38 38"><path d="M5 15h6l8-7v22l-8-7H5z"/><path d="M24 13q5 6 0 12M29 9q9 10 0 20"/></svg>';
+const SPEAKER_OFF='<svg viewBox="0 0 38 38"><path d="M5 15h6l8-7v22l-8-7H5z"/><path d="M24 14l10 10M34 14L24 24"/></svg>';
+let mixTimer=null, dragging=null, sortBy="Sort: A-Z", lists="", sending={}, waiting={};
+function mixerTab(on){
+ $("#mix").hidden=!on;clearInterval(mixTimer);mixTimer=null;
+ if(!on)return;
+ steps();sorter();
+ if(!py||!py.audio){toast("Audio works only inside the program");return}
+ refreshAudio();mixTimer=setInterval(refreshAudio,250);
+}
+let asking=false;
+function refreshAudio(){
+ if(asking)return;asking=true;
+ py.audio().then(showAudio,e=>toast("Audio is not available. Is pycaw installed?")).finally(()=>asking=false);
+}
+// пока шлётся прошлое значение, запоминаем только самое новое
+function send(kind,key,value){
+ const id=kind+key;
+ if(sending[id]){waiting[id]=value;return}
+ sending[id]=true;
+ py.audioSet(kind,key,value).catch(()=>toast("Could not change the volume")).finally(()=>{
+  sending[id]=false;
+  if(id in waiting){const v=waiting[id];delete waiting[id];send(kind,key,v)}
+ });
+}
+// ползунок плавно доезжает до нового значения
+function setVol(box,slider,v){
+ slider._v=v;slider.value=v;slider.style.setProperty("--p",v+"%");box.querySelector(".pct").textContent=Math.round(v)+"%";
+}
+function glide(box,slider,target){
+ slider._t=target;
+ if(slider._v===undefined||!box.isConnected)return setVol(box,slider,target);
+ if(slider._run||slider._v===target)return;
+ let last=performance.now();
+ const frame=now=>{
+  if(dragging===slider)return slider._run=0;
+  const k=1-Math.exp(-Math.max(0,now-last)/55);last=now;
+  let v=slider._v+(slider._t-slider._v)*k;
+  if(Math.abs(slider._t-v)<.3)v=slider._t;
+  setVol(box,slider,v);
+  slider._run=v===slider._t?0:requestAnimationFrame(frame);
+ };
+ slider._run=requestAnimationFrame(frame);
+}
+function paint(box,level,muted){
+ const slider=box.querySelector(".vol"), v=Math.round(level*100);
+ slider.step="any";
+ if(dragging!==slider)glide(box,slider,v);
+ const b=box.querySelector(".mute");
+ if(b&&b.dataset.on!==String(muted)){b.dataset.on=muted;b.classList.toggle("on",muted);b.innerHTML=muted?SPEAKER_OFF:SPEAKER}
+}
+function wire(box){
+ const key=box.dataset.key, slider=box.querySelector(".vol"), mute=box.querySelector(".mute");
+ slider.oninput=()=>{dragging=slider;const v=Math.round(slider.value);slider._t=v;setVol(box,slider,v);send("level",key,v/100)};
+ slider.onchange=()=>dragging=null;
+ slider.onpointerup=()=>setTimeout(()=>dragging=null,300);
+ if(mute)mute.onclick=()=>{const on=mute.dataset.on!=="true";paint(box,(slider._t??slider.value)/100,on);send("mute",key,on)};
+}
+function appRow(app){
+ const row=make("div","app","");row.dataset.key=app.key;
+ let icon;
+ if(app.icon){icon=make("img","","");icon.src=app.icon}else icon=make("span","letter",app.name[0].toUpperCase());
+ const slider=make("input","vol","");slider.type="range";slider.min=0;slider.max=100;
+ row.append(icon,make("span","nm",app.name),slider,make("span","pct",""),make("button","mute",""));
+ wire(row);return row;
+}
+function showAudio(s){
+ if($("#mix").hidden)return;
+ paint($(".master"),s.master.level,s.master.muted);
+ // списки устройств перестраиваем только когда они изменились
+ const now=JSON.stringify([s.outputs,s.inputs,s.output,s.input]);
+ if(now!==lists&&!document.querySelector("#mix .dev .open")){
+  lists=now;
+  for(const [id,devices,current] of [["#outdev",s.outputs,s.output],["#indev",s.inputs,s.input]]){
+   const names=devices.map((d,i)=>devices.findIndex(x=>x.name===d.name)<i?`${d.name} (${i+1})`:d.name);
+   const at=devices.findIndex(d=>d.id===current);
+   dropdown(id,names,at<0?"—":names[at],n=>{
+    py.audioDefault(devices[names.indexOf(n)].id).then(()=>{lists="";refreshAudio()},()=>toast("Windows did not let us switch the device"));
+   });
+  }
+ }
+ const apps=[...s.apps].sort((a,b)=>sortBy==="Sort: A-Z"?a.name.localeCompare(b.name):b.level-a.level);
+ const holder=$("#apps"), keys=apps.map(a=>a.key).join("|");
+ if(holder.dataset.keys!==keys&&!dragging){
+  const old=new Map([...holder.children].map(x=>[x.dataset.key,x]));   // строки не пересоздаём, чтобы шкалы не прыгали
+  holder.dataset.keys=keys;holder.textContent="";
+  apps.forEach(a=>holder.append(old.get(a.key)||appRow(a)));
+  if(!apps.length)holder.append(make("div","empty-apps","No applications are using sound right now"));
+ }
+ apps.forEach(a=>{const row=[...holder.children].find(x=>x.dataset.key===a.key);if(row)paint(row,a.level,a.muted)});
+ const mic=$(".mic"), big=$(".mute-mic");
+ if(s.mic){
+  paint(mic,s.mic.level,s.mic.muted);
+  big.dataset.on=s.mic.muted;big.classList.toggle("on",s.mic.muted);big.textContent=s.mic.muted?"Unmute Microphone":"Mute Microphone";
+ }else{big.textContent="No microphone";mic.querySelector(".pct").textContent="—"}
+}
+function sorter(){dropdown("#sort",["Sort: A-Z","Sort: Volume"],sortBy,n=>{sortBy=n;sorter();$("#apps").dataset.keys="?";if(py&&py.audio)refreshAudio()})}
+const knobOn=()=>cfg.knobMixer!==false;
+function knobSwitch(){
+ const on=knobOn();
+ $("#knobmix").classList.toggle("on",on);$("#knobmix").setAttribute("aria-checked",on);
+ $("#knobnote").textContent=on?"Hold the knob to pick an app, then turn":"The knob works as a regular volume knob";
+ $(".knobstep").classList.toggle("off",!on);
+}
+$("#knobmix").onclick=()=>{cfg.knobMixer=!knobOn();persist();knobSwitch();overview()};
+function steps(){
+ knobSwitch();
+ const box=$(".steps");box.textContent="";
+ [1,2,5,10].forEach(n=>box.append(make("button",(cfg.step||5)===n?"on":"",n+"%",()=>{cfg.step=n;persist();steps()})));
+}
+wire($(".master"));wire($(".mic"));
+$(".mute-mic").onclick=e=>{const on=e.target.dataset.on!=="true";send("mute","mic",on);e.target.dataset.on=on;e.target.classList.toggle("on",on);e.target.textContent=on?"Unmute Microphone":"Mute Microphone"};
+
+// ---------- Extras ----------
+let disp={modes:[],current:null}, pick={};
+const size=s=>s?`${s[0]} × ${s[1]}`:"—", same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1];
+const combo=(value,...mods)=>({kind:"Клавиши",value,mods});
+const FUNCS={
+ res:{title:"Resolution switch",bind:combo("F16")},
+ term:{title:"Open terminal",bind:combo("F17")},
+ mute:{title:"Mute microphone",bind:combo("F18"),legacy:combo("M","Ctrl","Shift"),hint:"1. Press Save.\n2. In Discord: Settings → Keybinds → Add → Toggle Mute.\n3. Click Record and press this macropad button."},
+ deaf:{title:"Deafen",bind:combo("F19"),legacy:combo("D","Ctrl","Shift"),hint:"1. Press Save.\n2. In Discord: Settings → Keybinds → Add → Toggle Deafen.\n3. Click Record and press this macropad button."}};
+FUNCS.stream={title:"Stream on/off",bind:combo("F20"),hint:"1. Press Save.\n2. In Discord: Settings → Keybinds → Add → Toggle Screen Share.\n3. Click Record and press this macropad button.\nStarts a stream of the game you are playing; press again to stop."};
+FUNCS.mic={title:"Microphone on/off",bind:combo("F14"),hint:"Mutes the microphone for the whole computer, in any game or app."};
+FUNCS.hz={title:"Refresh rate switch",bind:combo("F14","Ctrl"),hint:"Switches between 60 Hz and the highest rate of your screen."};
+FUNCS.kill={title:"Close a frozen program",bind:combo("F14","Shift"),hint:"Press the button twice: the active program is closed at once. Unsaved work is lost."};
+FUNCS.desk={title:"Minimize all windows",bind:combo("D","Win"),hint:"Press again to bring the windows back. Works even when this program is closed."};
+// программы: номер задаёт сочетание F21–F24 с модификаторами (так же в apps.py)
+const APP_MODS=[[],["Ctrl"],["Shift"],["Ctrl","Shift"],["Ctrl","Alt"],["Ctrl","Shift","Alt"]];
+const PRESETS=["Device Manager","Task Manager","Windows Settings","Control Panel","File Explorer","Calculator","Notepad","Sound settings","Installed apps","Network connections","Disk Management","Screen snip"];
+const appBind=slot=>combo("F"+(21+slot%4),...APP_MODS[Math.floor(slot/4)]);
+const appList=()=>[...PRESETS.map((name,slot)=>({slot,name})),...(cfg.apps||[]).map(a=>({...a,mine:true}))];
+const appFor=b=>b&&/^F2[1-4]$/.test(b.value)&&appList().find(a=>sameBind(b,appBind(a.slot)));
+const TERMS={wt:"Windows Terminal",powershell:"PowerShell",cmd:"Command Prompt"};
+const sameBind=(a,b)=>!!a&&a.kind===b.kind&&a.value===b.value&&[...(a.mods||[])].sort().join()===[...b.mods].sort().join();
+const LAYERS=["1","2","3"];
+const layerOf=n=>((cfg.profiles[cfg.profile]||{})[n])||{};
+const buttonsWith=(bind,at)=>[1,2,3,4,5,6].filter(n=>sameBind(layerOf(at)[n],bind));
+const buttonsOf=(id,at)=>buttonsWith(FUNCS[id].bind,at);
+const outdated=(id,at)=>FUNCS[id].legacy&&!buttonsOf(id,at).length?buttonsWith(FUNCS[id].legacy,at):[];
+function resDefaults(){
+ if(cfg.res&&cfg.res.pair)return;
+ const native=disp.modes[0]||[1920,1080];
+ const other=disp.modes.find(m=>same(m,[1080,1080]))||disp.modes.find(m=>!same(m,native))||native;
+ cfg.res={pair:[native,other]};persist();
+}
+function extrasTab(on){
+ $("#extras").hidden=!on;
+ if(!on)return;
+ paintExtras();appLogos();
+ if(!py||!py.display){$("#go-res").disabled=true;return}
+ py.display().then(s=>{disp=s;resDefaults();paintExtras()},()=>toast("Could not read the screen settings"));
+}
+function appLogos(){
+ for(const box of document.querySelectorAll("#extras .xico[data-icon]"))setIcon(box,box.dataset.icon);
+ if(!py||!py.appIcon)return;
+ for(const box of document.querySelectorAll("#extras .xico[data-app]"))
+  py.appIcon(box.dataset.app).then(src=>{if(!src)return;const img=new Image();img.src=src;img.alt="";box.replaceChildren(img)},()=>{});
+}
+function paintSys(){
+ for(const f of ["mic","hz","kill","desk"]){
+  const r=disp.rates, extra=f==="hz"&&r?`${r[2]} Hz  ·  `:f==="kill"?"Press twice  ·  ":"";
+  $("#note-"+f).textContent=extra+whereIs(f);
+ }
+}
+$("#go-mic").onclick=()=>{
+ if(!py||!py.audio)return toast("Works only inside the program");
+ py.audio().then(a=>{if(!a.mic)return toast("No microphone");const on=a.mic.muted;return py.audioSet("mute","mic",!on).then(()=>toast(on?"Microphone on":"Muted"))},()=>toast("Could not change the volume"));
+};
+$("#go-hz").onclick=()=>{
+ if(!py||!py.rateToggle)return toast("Works only inside the program");
+ py.rateToggle().then(r=>{if(r.error)return toast(r.error);if(disp.rates)disp.rates[2]=r.rate;paintSys()},()=>toast("Windows did not let us switch"));
+};
+function paintExtras(){
+ paintApps();paintSys();
+ const where=id=>LAYERS.filter(n=>buttonsOf(id,n).length).map(n=>`Layer ${n}: button ${buttonsOf(id,n).join(", ")}`).join("  ·  ")||"No button";
+ const pair=cfg.res&&cfg.res.pair, mark=s=>same(s,disp.current)?`<b>${size(s)}</b>`:size(s);
+ $("#note-res").innerHTML=(pair?`${mark(pair[0])} ⇄ ${mark(pair[1])}  ·  `:"")+where("res");
+ $("#note-term").textContent=`${TERMS[cfg.term||"wt"]}  ·  ${where("term")}`;
+ for(const id of["mute","deaf","stream"]){
+  const at=LAYERS.find(n=>outdated(id,n).length);
+  $("#note-"+id).textContent=at?`Layer ${at}, button ${outdated(id,at)[0]} has the old shortcut: open settings and press Save`:`${FUNCS[id].bind.value}  ·  ${where(id)}`;
+ }
+}
+const GEAR=document.querySelector("#extras .gear").innerHTML;
+const PATHS=["M9 9h18v18H9zM14 4v5M22 4v5M14 27v5M22 27v5M4 14h5M4 22h5M27 14h5M27 22h5",
+ "M4 6h28v24H4zM8 21h5l3-8 5 12 3-6h4","M18 13a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM18 4v5M18 27v5M4 18h5M27 18h5M8 8l4 4M24 24l4 4M28 8l-4 4M12 24l-4 4",
+ "M5 10h26M5 18h26M5 26h26M12 7v6M24 15v6M15 23v6","M4 9h10l3 4h15v16H4z","M9 4h18v28H9zM13 9h10M14 17h.1M18 17h.1M22 17h.1M14 23h.1M18 23h.1M22 23h.1",
+ "M8 4h20v28H8zM13 11h10M13 17h10M13 23h6","M5 14h6l8-7v22l-8-7H5zM24 12a9 9 0 0 1 0 12","M5 5h11v11H5zM20 5h11v11H20zM5 20h11v11H5zM20 20h11v11H20z",
+ "M13 5h10v8H13zM4 23h10v8H4zM22 23h10v8H22zM18 13v5M9 23v-5h18v5","M5 11a13 6 0 1 0 26 0a13 6 0 1 0-26 0zM5 11v14a13 6 0 0 0 26 0V11",
+ "M9 9l18 18M27 9L9 27M9 26a4 4 0 1 0 .1 0M27 26a4 4 0 1 0 .1 0"];
+const TERMPATH="M4 7h28v22H4zM10 13l6 5-6 5M19 23h7", LINKPATH="M18 4a14 14 0 1 0 .1 0M4 18h28M18 4c-9 9-9 19 0 28M18 4c9 9 9 19 0 28", APPPATH="M5 7h26v22H5zM5 13h26";
+const icons={};   // значки, уже полученные от Windows и сайтов
+function setIcon(box,key){
+ const show=src=>{const img=new Image();img.alt="";img.onload=()=>box.replaceChildren(img);img.src=src};
+ if(icons[key])return show(icons[key]);
+ if(py&&py.itemIcon)py.itemIcon(key).then(src=>{if(src){icons[key]=src;show(src)}},()=>{});
+}
+function extraRow(id,name,path,key,onOpen,mine){
+ const row=make("div","xrow"+(mine?" mine":""),""), info=make("div","info",""), box=make("span","xico","");
+ box.innerHTML=`<svg viewBox="0 0 36 36"><path d="${path}"/></svg>`;setIcon(box,key);
+ info.append(make("h4","",name),make("div","note",""));
+ const open=make("button","go","Open",onOpen);
+ const gear=make("button","gear","",()=>openFunc(id));gear.innerHTML=GEAR;gear.title="Settings";
+ row.append(box,info,open,gear);return{row,open,gear,note:info.lastChild};
+}
+const whereIs=id=>LAYERS.filter(n=>buttonsOf(id,n).length).map(n=>`Layer ${n}: button ${buttonsOf(id,n).join(", ")}`).join("  ·  ")||"No button";
+function paintApps(){
+ const list=$("#applist"), kind=cfg.term||"wt";list.textContent="";
+ const term=extraRow("term","Open terminal",TERMPATH,"term:"+kind,()=>{if(py)py.terminal(cfg.term||"wt").then(error=>{if(error)toast(error)},()=>toast("Could not open the terminal"))});
+ term.open.id="go-term";term.gear.dataset.f="term";term.note.id="note-term";list.append(term.row);
+ for(const app of appList()){
+  const id="app:"+app.slot;
+  FUNCS[id]={title:app.name,bind:appBind(app.slot)};
+  const path=app.mine?(/^https?:/i.test(app.target)?LINKPATH:APPPATH):PATHS[app.slot];
+  const made=extraRow(id,app.name,path,app.mine?"app:"+app.target:String(app.slot),()=>{if(py&&py.appOpen)py.appOpen(app.slot).then(error=>{if(error)toast(error)},()=>toast("Could not open it"));else toast("Works only inside the program")},app.mine);
+  made.note.textContent=whereIs(id);
+  if(app.mine)made.row.append(make("button","gone","✕",()=>removeApp(app.slot)));
+  list.append(made.row);
+ }
+}
+function addApp(name,target){
+ const taken=new Set((cfg.apps||[]).map(a=>a.slot));
+ let slot=PRESETS.length;while(taken.has(slot))slot++;
+ if(slot>=APP_MODS.length*4)return toast("The list is full: remove something first");
+ (cfg.apps||=[]).push({slot,name:name.slice(0,40),target});persist();paintExtras();
+ return slot;
+}
+// сначала снимаем программу со всех кнопок, чтобы её номер не достался другой
+async function removeApp(slot){
+ const bind=appBind(slot);
+ for(const[name,profile]of Object.entries(cfg.profiles))
+  for(const[n,keys]of Object.entries(profile))
+   for(const[number,b]of Object.entries(keys)){
+    if(!sameBind(b,bind))continue;
+    if(name===cfg.profile){const problem=await writeOne(+number,null,+n);if(problem)return toast(problem)}
+    delete keys[number];
+   }
+ cfg.apps=(cfg.apps||[]).filter(a=>a.slot!==slot);persist();paintExtras();render();
+}
+$("#addprog").onclick=()=>{
+ if(!py||!py.pickProgram)return toast("Works only inside the program");
+ py.pickProgram().then(found=>{if(!found)return;
+  const slot=addApp(found.name,found.target);
+  if(typeof slot==="number"){openFunc("app:"+slot);$("#appname").select()}   // сразу можно переименовать
+ },()=>toast("Could not add the program"));
+};
+$("#addlink").onclick=()=>{const f=$("#linkform");f.hidden=!f.hidden;if(!f.hidden)$("#linkname").focus()};
+$("#linkform").onsubmit=e=>{
+ e.preventDefault();
+ const url=$("#linkurl").value.trim();
+ if(!/^(https?:\/\/)?[^\s\/]+\.[^\s]+$/i.test(url))return toast("This does not look like a link");
+ addApp($("#linkname").value.trim()||url.replace(/^https?:\/\//i,"").split("/")[0],/^https?:/i.test(url)?url:"https://"+url);
+ e.target.reset();e.target.hidden=true;
+};
+for(const head of document.querySelectorAll("#extras .ghead"))head.onclick=()=>head.parentElement.classList.toggle("open");
+$("#go-res").onclick=()=>{
+ const pair=cfg.res&&cfg.res.pair, b=$("#go-res");if(!pair||!py)return;
+ b.disabled=true;
+ py.displayToggle(pair[0],pair[1]).then(r=>{if(r.error)toast(r.error);else disp.current=r.current;paintExtras()},()=>toast("Could not change the resolution")).finally(()=>b.disabled=false);
+};
+const resmodal=$("#resmodal"), closeRes=()=>{closeLists();resmodal.classList.remove("open")};
+function modalLists(){
+ if(pick.f==="res"){
+  const names=disp.modes.map(size);
+  dropdown("#ra",names,size(pick.a),n=>{pick.a=disp.modes[names.indexOf(n)];modalLists()});
+  dropdown("#rb",names,size(pick.b),n=>{pick.b=disp.modes[names.indexOf(n)];modalLists()});
+ }
+ if(pick.f==="term")dropdown("#rt",Object.values(TERMS),TERMS[pick.t],n=>{pick.t=Object.keys(TERMS).find(k=>TERMS[k]===n);modalLists()});
+ const layerNames=LAYERS.map(n=>`Layer ${n}`);
+ dropdown("#rl",layerNames,`Layer ${pick.l}`,name=>{pickLayer(LAYERS[layerNames.indexOf(name)]);modalLists()});
+ const saved=layerOf(pick.l), mine=FUNCS[pick.f].bind;
+ const label=k=>!k?"None":`Button ${k}`+(saved[k]&&!sameBind(saved[k],mine)&&!(FUNCS[pick.f].legacy&&sameBind(saved[k],FUNCS[pick.f].legacy))?`  (replaces ${describe(saved[k])})`:"");
+ const all=[0,1,2,3,4,5,6], options=all.map(label);
+ dropdown("#rk",options,label(pick.k),n=>{pick.k=all[options.indexOf(n)];modalLists()});
+}
+// у каждого слоя своя кнопка для функции: при смене слоя в окне показываем её
+function pickLayer(n){
+ const old=buttonsOf(pick.f,n)[0]||outdated(pick.f,n)[0]||0;
+ pick.l=n;pick.old=old;pick.k=old||pick.k;
+}
+for(const gear of document.querySelectorAll("#extras .gear[data-f]"))gear.onclick=()=>openFunc(gear.dataset.f);
+function openFunc(f){
+ if(f==="res"&&!disp.modes.length)return toast("No list of resolutions yet");
+ pick={f,k:0,t:cfg.term||"wt",a:f==="res"?cfg.res.pair[0]:null,b:f==="res"?cfg.res.pair[1]:null};
+ pickLayer(LAYERS.find(n=>buttonsOf(f,n).length||outdated(f,n).length)||layer);
+ $("#resmodal h2").textContent=FUNCS[f].title;
+ const own=(cfg.apps||[]).find(a=>"app:"+a.slot===f);
+ for(const part of document.querySelectorAll("#resmodal [data-for]"))part.hidden=part.dataset.for!==(own?"mine":f);
+ if(own)$("#appname").value=own.name;
+ $("#resmodal .hint").textContent=FUNCS[f].hint||"";$("#resmodal .hint").hidden=!FUNCS[f].hint;
+ $("#resmodal .err").textContent="";modalLists();resmodal.classList.add("open");
+}
+$("#rescancel").onclick=closeRes;
+resmodal.onmousedown=e=>{if(e.target===resmodal)closeRes()};
+addEventListener("keydown",e=>{if(e.key==="Escape")closeRes()});
+$("#resmodal form").onsubmit=async e=>{
+ e.preventDefault();
+ const err=$("#resmodal .err"), f=pick.f;
+ if(f==="res"&&same(pick.a,pick.b))return err.textContent="Choose two different resolutions";
+ if(pick.old!==pick.k||pick.k){
+  if(busy)return;
+  busy=true;err.textContent="Writing to the macro pad…";
+  const at=pick.l, saved=(cfg.profiles[cfg.profile]||={})[at]||={};
+  const put=async(n,bind)=>{const problem=await writeOne(n,bind,+at);if(!problem){if(bind)saved[n]=bind;else delete saved[n]}return problem};
+  let problem="";
+  if(pick.old&&pick.old!==pick.k)problem=await put(pick.old,null);
+  if(!problem&&pick.k)problem=await put(pick.k,{...FUNCS[f].bind,mods:[...FUNCS[f].bind.mods]});
+  busy=false;
+  if(problem){persist();return err.textContent=problem}
+ }
+ if(f==="res")cfg.res={pair:[pick.a,pick.b]};
+ if(f==="term")cfg.term=pick.t;
+ const own=(cfg.apps||[]).find(a=>"app:"+a.slot===f), title=$("#appname").value.trim();
+ if(own&&title)own.name=title;
+ persist();closeRes();paintExtras();render();
+};
+
+// ---------- плавная прокрутка всех списков ----------
+const gliding=new Map();   // список -> куда едем и где сейчас
+const canScroll=(el,d)=>/auto|scroll/.test(getComputedStyle(el).overflowY)&&(d<0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1);
+function glideScroll(el){
+ const g=gliding.get(el);if(!g)return;
+ // список сдвинули мышью за ползунок или программой: не мешаем
+ if(Math.abs(el.scrollTop-g.at)>2)return gliding.delete(el);
+ const now=performance.now(), step=1-Math.exp(-(now-g.time)/70);g.time=now;
+ g.pos+=(g.to-g.pos)*step;if(Math.abs(g.to-g.pos)<.6)g.pos=g.to;
+ el.scrollTop=g.pos;g.at=el.scrollTop;
+ if(g.pos===g.to)return gliding.delete(el);
+ requestAnimationFrame(()=>glideScroll(el));
+}
+addEventListener("wheel",e=>{
+ if(e.ctrlKey||!e.deltaY)return;
+ let el=e.target instanceof Element?e.target:null;
+ while(el&&!canScroll(el,e.deltaY))el=el.parentElement;
+ if(!el)return;
+ e.preventDefault();
+ const delta=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?el.clientHeight:1);
+ let g=gliding.get(el);
+ if(!g){g={to:el.scrollTop,pos:el.scrollTop,at:el.scrollTop,time:performance.now()};gliding.set(el,g);requestAnimationFrame(()=>glideScroll(el))}
+ g.to=Math.max(0,Math.min(el.scrollHeight-el.clientHeight,g.to+delta));
+},{passive:false});
+
+// ---------- языки ----------
+const LANGS={en:"English",ru:"Русский",zh:"中文"};
+const WORDS={"Microphone on/off": ["Микрофон вкл/выкл", "麦克风开关"], "Refresh rate switch": ["Смена герцовки", "切换刷新率"], "Close a frozen program": ["Закрыть зависшую программу", "关闭无响应程序"], "Minimize all windows": ["Свернуть все окна", "最小化所有窗口"], "Press twice": ["Нажать дважды", "按两次"], "Microphone on": ["Микрофон включён", "麦克风已开启"], "No microphone": ["Микрофон не найден", "未找到麦克风"], "This screen offers only one refresh rate": ["У экрана только одна частота", "屏幕只有一种刷新率"], "Windows did not let us switch": ["Windows не дала переключить", "Windows 无法切换"], "Mutes the microphone for the whole computer, in any game or app.": ["Выключает микрофон на всём компьютере: в любой игре и программе.", "在整台电脑上静音麦克风，任何游戏和程序都有效。"], "Switches between 60 Hz and the highest rate of your screen.": ["Переключает между 60 Гц и самой высокой частотой твоего экрана.", "在 60 Hz 与屏幕最高刷新率之间切换。"], "Press the button twice: the active program is closed at once. Unsaved work is lost.": ["Нажми кнопку дважды: активная программа закроется сразу. Всё несохранённое пропадёт.", "按两次按键：立即关闭当前程序，未保存的内容会丢失。"], "Press again to bring the windows back. Works even when this program is closed.": ["Повторное нажатие вернёт окна. Работает, даже когда эта программа закрыта.", "再按一次恢复窗口。即使本程序已关闭也可使用。"], "Microphone, screen, frozen programs and windows, each on one button. The gear assigns it.": ["Микрофон, экран, зависшие программы и окна: всё одной кнопкой. Она назначается через шестерёнку.", "麦克风、屏幕、无响应程序和窗口，各用一个按键。点齿轮指定。"], "Your macro pad": ["Твой макропад", "你的宏键盘"], "Click any button or the knob to see and change what it does.": ["Кликни по любой кнопке или по крутилке, чтобы посмотреть и изменить, что она делает.", "点击任意按键或旋钮，即可查看和修改它的功能。"], "Assignment": ["Назначение", "按键设置"], "Here you set keys, media or mouse for the chosen button, then press Bind.": ["Здесь для выбранной кнопки задаются клавиши, медиа или мышь. Потом нажми «Назначить».", "在这里为所选按键设置键盘、媒体或鼠标功能，然后按“绑定”。"], "Profiles": ["Профили", "配置文件"], "A profile is a saved set of assignments. Switch it here or make a new one with the plus.": ["Профиль хранит набор назначений. Здесь его можно переключить, а плюсом создать новый.", "配置文件保存一组按键设置。在此切换，或用加号新建。"], "Master volume": ["Общая громкость", "主音量"], "The volume of the whole computer.": ["Громкость всего компьютера.", "整台电脑的音量。"], "Volume by app": ["Громкость приложений", "应用音量"], "Every app that plays sound has its own slider here.": ["У каждого приложения со звуком здесь свой ползунок.", "每个发声的应用都有自己的滑块。"], "The knob": ["Крутилка", "旋钮"], "Turn it to change the volume. Hold it, turn to pick an app and release: now the knob controls that app.": ["Крути, чтобы менять громкость. Зажми, поворотом выбери приложение и отпусти: теперь крутилка управляет им.", "旋转调节音量。按住并旋转选择应用，松开后旋钮控制该应用。"], "Your profiles": ["Твои профили", "你的配置"], "Pick a profile to see its buttons. Keep separate sets for games, work and streams.": ["Выбери профиль, чтобы увидеть его кнопки. Удобно держать отдельные наборы для игр, работы и стримов.", "选择配置查看其按键。可为游戏、工作和直播分别保存。"], "System": ["Система", "系统"], "Microphone, screen, frozen programs and windows, each on one button. The gear assigns it.": ["Смена разрешения экрана одной кнопкой. Кнопка назначается через шестерёнку.", "一键切换屏幕分辨率。点齿轮指定按键。"], "Discord": ["Discord", "Discord"], "Assign a button with the gear, then add the same button in Discord under Settings → Keybinds.": ["Назначь кнопку через шестерёнку, затем добавь её же в Discord: Настройки → Горячие клавиши.", "先用齿轮指定按键，再在 Discord 的 设置 → 键盘快捷键 中添加同一按键。"], "Programs and links": ["Программы и ссылки", "程序和链接"], "Open system tools, your own programs and sites with one button.": ["Открывай системные программы, свои приложения и сайты одной кнопкой.", "一键打开系统工具、自己的程序和网站。"], "Layers": ["Слои", "层"], "Three sets of buttons. Switch between them from the keyboard with these shortcuts.": ["Это три набора кнопок. Переключай их с клавиатуры этими сочетаниями.", "三组按键设置，用这些快捷键在键盘上切换。"], "Start with Windows": ["Запуск вместе с Windows", "开机启动"], "Turn it on so layers, the mixer and Extras work right after a restart.": ["Включи, чтобы слои, микшер и «Экстра» работали сразу после перезагрузки.", "开启后，重启电脑时层、混音器和扩展功能即可使用。"], "The guide": ["Гайд", "指南"], "You can watch these hints again from here at any time.": ["Отсюда эти подсказки можно посмотреть ещё раз.", "随时可在此重新查看提示。"], "Show the guide again": ["Показать гайд ещё раз", "重新查看指南"], "Hints for every section": ["Подсказки по всем разделам", "各页面的使用提示"], "Don't show hints again": ["Не показывать подсказки", "不再显示提示"], "OK": ["ОК", "好的"], "How do I assign a button?": ["Как назначить кнопку?", "如何设置按键？"], "Open the Device tab, click a button on the picture, press Edit assignment, choose keys, media or mouse, then press Bind.": ["Открой вкладку «Устройство», кликни по кнопке на картинке, нажми «Изменить бинд», выбери клавиши, медиа или мышь и нажми «Назначить».", "打开“设备”页，点击图中的按键，按“编辑绑定”，选择按键、媒体或鼠标，然后按“绑定”。"], "What are layers?": ["Что такое слои?", "什么是层？"], "Three separate sets of buttons. The macro pad holds one at a time. Switch with Ctrl+Alt+1, 2 or 3 (you can change the shortcuts in Layer Shortcuts) or with Switch to this layer on the Device tab. Switching takes a moment.": ["Это три отдельных набора кнопок. На макропаде одновременно лежит один. Переключай через Ctrl+Alt+1, 2 или 3 (сочетания меняются в разделе «Сочетания слоёв») или кнопкой «Переключить на этот слой» на вкладке «Устройство». Переключение занимает мгновение.", "三组独立的按键设置，宏键盘一次保存其中一组。用 Ctrl+Alt+1、2、3 切换（可在“层快捷键”中修改），或在“设备”页点击“切换到此层”。切换需要片刻。"], "How does the knob mixer work?": ["Как работает микшер на кнобе?", "旋钮混音器怎么用？"], "Turn the knob to change the volume. Hold it to see the list of apps, turn to pick one, then release: now the knob controls that app. You can turn the mixer off on the Audio Mixer tab.": ["Крути кноб, чтобы менять громкость. Зажми, чтобы увидеть список приложений, крутилкой выбери нужное и отпусти: теперь кноб управляет им. Микшер можно выключить на вкладке «Микшер».", "旋转旋钮调节音量。按住可看到应用列表，旋转选择后松开，旋钮就控制该应用。可在“混音器”页关闭此功能。"], "How do I open a program or a link with a button?": ["Как открывать программу или ссылку кнопкой?", "如何用按键打开程序或链接？"], "Extras → Programs and links. Pick a system program, or add your own with Add program or Add link. Then press the gear, choose a layer and a button, and press Save.": ["«Экстра» → «Программы и ссылки». Выбери системную программу или добавь свою через «Добавить программу» или «Добавить ссылку». Затем нажми шестерёнку, выбери слой и кнопку и нажми «Сохранить».", "扩展功能 → 程序和链接。选择系统程序，或用“添加程序”“添加链接”添加自己的。然后点齿轮，选择层和按键，按“保存”。"], "How do I set up the Discord buttons?": ["Как настроить кнопки для Discord?", "如何设置 Discord 按键？"], "Extras → Discord. Press the gear, choose a button and press Save. Then in Discord open Settings → Keybinds, add the action, click Record and press that macro pad button.": ["«Экстра» → Discord. Нажми шестерёнку, выбери кнопку и нажми «Сохранить». Затем в Discord открой Настройки → Горячие клавиши, добавь действие, нажми «Записать» и эту кнопку макропада.", "扩展功能 → Discord。点齿轮，选择按键后保存。然后在 Discord 的 设置 → 键盘快捷键 中添加操作，点录制并按下该按键。"], "Does it work when the window is closed?": ["Работает ли всё при закрытом окне?", "关闭窗口后还能用吗？"], "Ordinary keys, media and mouse are stored in the macro pad and always work. Layers, the mixer and Extras need the program's icon next to the clock. Turn on Start with Windows so it starts by itself.": ["Обычные клавиши, медиа и мышь записаны в самом макропаде и работают всегда. Слоям, микшеру и разделу «Экстра» нужен значок программы у часов. Включи «Запускать вместе с Windows», чтобы он появлялся сам.", "普通按键、媒体和鼠标保存在宏键盘中，随时可用。层、混音器和扩展功能需要时钟旁的程序图标在运行。开启“开机启动”即可自动运行。"], "The macro pad is not found or a button does nothing": ["Макропад не найден или кнопка не работает", "找不到宏键盘或按键没反应"], "1. Check the USB cable and reconnect it.\n2. Close the original software from the seller.\n3. Check that the program's icon is next to the clock.\n4. Press Save for that button once more.": ["1. Проверь USB-кабель и переподключи его.\n2. Закрой родную программу от продавца.\n3. Проверь, что значок программы есть у часов.\n4. Ещё раз нажми «Сохранить» для этой кнопки.", "1. 检查并重新插拔 USB 线。\n2. 关闭卖家提供的原版软件。\n3. 确认时钟旁有程序图标。\n4. 重新保存该按键。"], "Short answers about the program": ["Короткие ответы о программе", "关于本程序的简短解答"], "FAQ": ["FAQ", "常见问题"], "Programs and links": ["Программы и ссылки", "程序和链接"], "Open with one button": ["Открыть одной кнопкой", "一键打开"], "+ Add program": ["+ Добавить программу", "+ 添加程序"], "+ Add link": ["+ Добавить ссылку", "+ 添加链接"], "Add": ["Добавить", "添加"], "Name": ["Название", "名称"], "Device Manager": ["Диспетчер устройств", "设备管理器"], "Task Manager": ["Диспетчер задач", "任务管理器"], "Windows Settings": ["Параметры Windows", "Windows 设置"], "Control Panel": ["Панель управления", "控制面板"], "File Explorer": ["Проводник", "文件资源管理器"], "Calculator": ["Калькулятор", "计算器"], "Notepad": ["Блокнот", "记事本"], "Sound settings": ["Настройки звука", "声音设置"], "Installed apps": ["Установленные приложения", "已安装的应用"], "Network connections": ["Сетевые подключения", "网络连接"], "Disk Management": ["Управление дисками", "磁盘管理"], "Screen snip": ["Снимок области экрана", "屏幕截图"], "Could not open it": ["Не удалось открыть", "无法打开"], "Could not add the program": ["Не удалось добавить программу", "无法添加程序"], "This does not look like a link": ["Это не похоже на ссылку", "这不像是链接"], "The list is full: remove something first": ["Список полон: сначала убери что-нибудь", "列表已满，请先删除一项"], "Nothing is set for this button": ["Для этой кнопки ничего не задано", "此按键未设置任何内容"], "Manage system and application audio levels.": ["Управляй громкостью системы и приложений.", "管理系统和应用的音量。"], "Device": ["Устройство", "设备"], "Audio Mixer": ["Микшер", "混音器"], "Profiles": ["Профили", "配置文件"], "Extras": ["Экстра", "扩展功能"], "Settings": ["Настройки", "设置"], "Not connected": ["Не подключён", "未连接"], "Connected": ["Подключён", "已连接"], "Output Device": ["Устройство вывода", "输出设备"], "Input Device": ["Устройство ввода", "输入设备"], "Master Volume": ["Общая громкость", "主音量"], "Application Volume": ["Громкость приложений", "应用音量"], "Microphone": ["Микрофон", "麦克风"], "Mic Volume": ["Громкость микрофона", "麦克风音量"], "Mute Microphone": ["Выключить микрофон", "麦克风静音"], "Unmute Microphone": ["Включить микрофон", "取消麦克风静音"], "No microphone": ["Нет микрофона", "没有麦克风"], "Knob mixer": ["Микшер на кнобе", "旋钮混音"], "Knob step": ["Шаг кноба", "旋钮步长"], "Volume change per click of the knob": ["Изменение громкости за один щелчок", "旋钮每格调节的音量"], "Hold the knob to pick an app, then turn": ["Удерживай кноб, выбери приложение и крути", "按住旋钮选择应用，然后旋转"], "The knob works as a regular volume knob": ["Кноб работает как обычный регулятор громкости", "旋钮作为普通音量旋钮使用"], "Sort: A-Z": ["Сортировка: А-Я", "排序：名称"], "Sort: Volume": ["Сортировка: громкость", "排序：音量"], "No applications are using sound right now": ["Сейчас ни одно приложение не играет звук", "当前没有应用在使用声音"], "Audio works only inside the program": ["Звук доступен только внутри программы", "仅在程序内可用音频"], "Audio is not available. Is pycaw installed?": ["Звук недоступен. Установлен ли pycaw?", "音频不可用，是否已安装 pycaw？"], "Could not change the volume": ["Не удалось изменить громкость", "无法更改音量"], "Windows did not let us switch the device": ["Windows не дала переключить устройство", "Windows 不允许切换设备"], "Create and manage macro pad profiles.": ["Создавай профили макропада и управляй ими.", "创建和管理宏键盘配置文件。"], "Special actions for your macro pad.": ["Особые действия для макропада.", "宏键盘的特殊操作。"], "Create Profile": ["Создать профиль", "新建配置"], "MY PROFILES": ["МОИ ПРОФИЛИ", "我的配置"], "Profile Settings": ["Настройки профиля", "配置设置"], "Profile Name": ["Название профиля", "配置名称"], "Profile Icon": ["Значок профиля", "配置图标"], "Duplicate": ["Копировать", "复制"], "Import": ["Импорт", "导入"], "Export": ["Экспорт", "导出"], "Delete": ["Удалить", "删除"], "Delete?": ["Удалить?", "删除？"], "Sure?": ["Точно?", "确定？"], "Activate": ["Включить", "启用"], "This name is already taken": ["Такое название уже есть", "该名称已被使用"], "Imported": ["Импортировано", "已导入"], "This is not a profile file": ["Это не файл профиля", "这不是配置文件"], "Could not save the file": ["Не удалось сохранить файл", "无法保存文件"], "New profile": ["Новый профиль", "新配置"], "PROFILE NAME": ["НАЗВАНИЕ ПРОФИЛЯ", "配置名称"], "Create": ["Создать", "创建"], "Enter a name": ["Введи название", "请输入名称"], "Games, Work, OBS…": ["Игры, Работа, OBS…", "游戏、工作、OBS…"], "PROFILE": ["ПРОФИЛЬ", "配置"], "SELECTED BUTTON": ["ВЫБРАННАЯ КНОПКА", "所选按键"], "LAYER": ["СЛОЙ", "层"], "Switch to this layer": ["Переключить на этот слой", "切换到此层"], "● This layer is on the macro pad": ["● Этот слой сейчас на макропаде", "● 宏键盘当前使用此层"], "Edit assignment": ["Изменить бинд", "编辑绑定"], "Bind": ["Назначить", "绑定"], "Unbind": ["Снять", "解除绑定"], "Keys": ["Клавиши", "按键"], "Media": ["Медиа", "媒体"], "Mouse": ["Мышь", "鼠标"], "No assignment": ["Не назначено", "未设置"], "Empty": ["Пусто", "空"], "KNOB": ["КНОБ", "旋钮"], "Audio mixer": ["Микшер", "混音器"], "Volume": ["Громкость", "音量"], "Turn left": ["Поворот влево", "左旋"], "Press": ["Нажатие", "按下"], "Turn right": ["Поворот вправо", "右旋"], "Knob left": ["Кноб влево", "旋钮左旋"], "Knob press": ["Нажатие кноба", "按下旋钮"], "Knob right": ["Кноб вправо", "旋钮右旋"], "Press a key…": ["Нажми клавишу…", "请按一个键…"], "Click, then press a key": ["Кликни и нажми клавишу", "点击后按键"], "Press a combination…": ["Нажми сочетание…", "请按组合键…"], "Choose an action first": ["Сначала выбери действие", "请先选择操作"], "Writing…": ["Записываю…", "写入中…"], "Writing to the macro pad…": ["Записываю в макропад…", "正在写入宏键盘…"], "Play / pause": ["Пауза / играть", "播放 / 暂停"], "Next track": ["Следующий трек", "下一曲"], "Previous": ["Предыдущий трек", "上一曲"], "Volume up": ["Громче", "音量增大"], "Volume down": ["Тише", "音量减小"], "Mute": ["Без звука", "静音"], "Left click": ["Левый клик", "左键单击"], "Right click": ["Правый клик", "右键单击"], "Middle click": ["Средний клик", "中键单击"], "Wheel up": ["Колесо вверх", "滚轮向上"], "Wheel down": ["Колесо вниз", "滚轮向下"], "Space": ["Пробел", "空格"], "Right": ["Вправо", "右"], "Left": ["Влево", "左"], "Down": ["Вниз", "下"], "Up": ["Вверх", "上"], "System": ["Система", "系统"], "Windows actions": ["Действия Windows", "Windows 操作"], "Resolution switch": ["Смена разрешения", "切换分辨率"], "Switch": ["Сменить", "切换"], "Open terminal": ["Открыть терминал", "打开终端"], "Open": ["Открыть", "打开"], "Voice and stream": ["Голос и демка", "语音与直播"], "Mute microphone": ["Мут микрофона", "麦克风静音"], "Deafen (microphone + headphones)": ["Общий мут (микрофон + наушники)", "闭麦闭听（麦克风+耳机）"], "Deafen": ["Общий мут", "闭听"], "Stream on/off": ["Демка вкл/выкл", "开始/停止直播"], "FIRST RESOLUTION": ["ПЕРВОЕ РАЗРЕШЕНИЕ", "分辨率一"], "SECOND RESOLUTION": ["ВТОРОЕ РАЗРЕШЕНИЕ", "分辨率二"], "TERMINAL": ["ТЕРМИНАЛ", "终端"], "MACROPAD BUTTON": ["КНОПКА МАКРОПАДА", "宏键盘按键"], "Cancel": ["Отмена", "取消"], "Save": ["Сохранить", "保存"], "None": ["Нет", "无"], "No button": ["Не назначено", "未分配"], "No list of resolutions yet": ["Список разрешений пока пуст", "暂无分辨率列表"], "Choose two different resolutions": ["Выбери два разных разрешения", "请选择两个不同的分辨率"], "Could not read the screen settings": ["Не удалось прочитать настройки экрана", "无法读取屏幕设置"], "Could not change the resolution": ["Не удалось сменить разрешение", "无法更改分辨率"], "Could not open the terminal": ["Не удалось открыть терминал", "无法打开终端"], "Layer Shortcuts": ["Сочетания слоёв", "层快捷键"], "Switch layers from your keyboard": ["Переключение слоёв с клавиатуры", "用键盘切换层"], "Another layer already uses this shortcut": ["Это сочетание уже занято другим слоем", "该快捷键已被其他层使用"], "Button Lighting": ["Подсветка кнопок", "按键灯效"], "Backlight mode of the macro pad": ["Режим подсветки макропада", "宏键盘背光模式"], "Off": ["Выключена", "关闭"], "Last pressed key": ["Последняя нажатая кнопка", "最后按下的键"], "Color wave": ["Цветная волна", "彩色波浪"], "Interface Color": ["Цвет интерфейса", "界面颜色"], "Color of the whole program": ["Цвет всей программы", "整个程序的颜色"], "No color": ["Без цвета", "无颜色"], "White": ["Белый", "白色"], "Red": ["Красный", "红色"], "Orange": ["Оранжевый", "橙色"], "Yellow": ["Жёлтый", "黄色"], "Green": ["Зелёный", "绿色"], "Light blue": ["Голубой", "浅蓝色"], "Blue": ["Синий", "蓝色"], "Violet": ["Фиолетовый", "紫色"], "Custom color": ["Свой цвет", "自定义颜色"], "Hex color": ["Код цвета", "颜色代码"], "Language": ["Язык", "语言"], "Start with Windows": ["Запускать вместе с Windows", "开机启动"], "Keeps layers and Extras working after a restart": ["Слои и Экстра работают после перезагрузки", "重启后层和扩展功能继续可用"], "Works only inside the program": ["Работает только внутри программы", "仅在程序内可用"], "Could not set the lighting": ["Не удалось изменить подсветку", "无法设置灯效"], "Could not change autostart": ["Не удалось изменить автозапуск", "无法更改开机启动"], "Could not switch the layer": ["Не удалось переключить слой", "无法切换层"], "Python is not connected": ["Python не подключён", "Python 未连接"], "Макропад не найден. Проверь USB-кабель.": ["Макропад не найден. Проверь USB-кабель.", "未找到宏键盘，请检查 USB 线。", "Macro pad not found. Check the USB cable."], "Не удалось записать в макропад.": ["Не удалось записать в макропад.", "无法写入宏键盘。", "Could not write to the macro pad."], "1. Press Save.\n2. In Discord: Settings → Keybinds → Add → Toggle Mute.\n3. Click Record and press this macropad button.": ["1. Нажми «Сохранить».\n2. В Discord: Настройки → Горячие клавиши → Добавить → «Переключить микрофон».\n3. Нажми «Записать» и затем эту кнопку макропада.", "1. 点击保存。\n2. 在 Discord 中：设置 → 键盘快捷键 → 添加 → 切换静音。\n3. 点击录制，然后按下此宏键盘按键。"], "1. Press Save.\n2. In Discord: Settings → Keybinds → Add → Toggle Deafen.\n3. Click Record and press this macropad button.": ["1. Нажми «Сохранить».\n2. В Discord: Настройки → Горячие клавиши → Добавить → «Переключить звук».\n3. Нажми «Записать» и затем эту кнопку макропада.", "1. 点击保存。\n2. 在 Discord 中：设置 → 键盘快捷键 → 添加 → 切换拒听。\n3. 点击录制，然后按下此宏键盘按键。"], "1. Press Save.\n2. In Discord: Settings → Keybinds → Add → Toggle Screen Share.\n3. Click Record and press this macropad button.\nStarts a stream of the game you are playing; press again to stop.": ["1. Нажми «Сохранить».\n2. В Discord: Настройки → Горячие клавиши → Добавить → «Переключить демонстрацию экрана».\n3. Нажми «Записать» и затем эту кнопку макропада.\nЗапускает демку игры, в которую ты играешь; повторное нажатие останавливает.", "1. 点击保存。\n2. 在 Discord 中：设置 → 键盘快捷键 → 添加 → 切换屏幕共享。\n3. 点击录制，然后按下此宏键盘按键。\n开始直播你正在玩的游戏；再按一次停止。"]};
+const PATTERNS=[["^Active · (\\d+) assigned$", "Активен · назначено: $1", "已启用 · $1 个绑定"], ["^(\\d+) assigned$", "Назначено: $1", "$1 个绑定"], ["^Button (\\d+)$", "Кнопка $1", "按键 $1"], ["^Layer (\\d+)$", "Слой $1", "层 $1"], ["^Layer (\\d+): button ([\\d, ]+)$", "Слой $1: кнопка $2", "层 $1：按键 $2"], ["^Layer (\\d+), button (\\d+) has the old shortcut: open settings and press Save$", "Слой $1, кнопка $2: старое сочетание, открой настройки и нажми «Сохранить»", "层 $1 按键 $2 使用旧快捷键：打开设置并点击保存"], ["^On the macro pad now: layer (\\d+)$", "Сейчас на макропаде слой $1", "宏键盘当前为层 $1"], ["^Writing “(.*)” to the macro pad…$", "Записываю «$1» в макропад…", "正在将“$1”写入宏键盘…"], ["^Saved: (.*)$", "Сохранено: $1", "已保存：$1"], ["^Python did not answer: (.*)$", "Python не ответил: $1", "Python 无响应：$1"]].map(([e,ru,zh])=>[new RegExp(e),ru,zh]);
+let lang="en";
+function tr(text){
+ const key=text.trim();if(!key)return text;
+ // составные подписи вида «F18  ·  No button» переводим по частям
+ if(key.includes("  ·  "))return text.replace(key,()=>key.split("  ·  ").map(tr).join("  ·  "));
+ const at=lang==="ru"?0:lang==="zh"?1:-1, word=Object.hasOwn(WORDS,key)?WORDS[key]:null;
+ let out=null;
+ if(word)out=at<0?word[2]:word[at];               // у сообщений по-русски есть свой английский вариант
+ else if(at>=0)for(const [re,ru,zh] of PATTERNS)if(re.test(key)){out=key.replace(re,at?zh:ru);break}
+ return out===null||out===undefined?text:text.replace(key,()=>out);
+}
+// названия профилей, приложений и устройств пишет пользователь или Windows: их не переводим
+const OWN="#applist .mine h4,.pcard h4,#mix .app .nm,#outdev,#indev,#profile,style,script";
+const source=new WeakMap();
+function translate(node,name){
+ const holder=name?node:node.parentElement;
+ if(!holder||holder.closest(OWN))return;
+ let memo=source.get(node);if(!memo)source.set(node,memo={});
+ const key=name||"data", now=name?node.getAttribute(name):node.data;
+ if(now===null)return;
+ if(!memo[key]||memo[key].out!==now)memo[key]={src:now};   // программа написала новое
+ const out=tr(memo[key].src);memo[key].out=out;
+ if(out!==now){if(name)node.setAttribute(name,out);else node.data=out}
+}
+function translateTree(root){
+ if(root.nodeType===3)return translate(root);
+ if(root.nodeType!==1)return;
+ const walk=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+ for(let n=walk.currentNode;n;n=walk.nextNode()){
+  if(n.nodeType===3)translate(n);
+  else for(const a of ["title","placeholder","aria-label"])if(n.hasAttribute(a))translate(n,a);
+ }
+}
+new MutationObserver(list=>{
+ for(const m of list){
+  if(m.type==="characterData")translate(m.target);
+  else if(m.type==="attributes")translate(m.target,m.attributeName);
+  else for(const n of m.addedNodes)translateTree(n);
+ }
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["title","placeholder","aria-label"]});
+function applyLang(){
+ const want=Object.hasOwn(LANGS,cfg.lang)?cfg.lang:"en";
+ const changed=want!==lang;lang=want;document.documentElement.lang=want;
+ for(const b of document.querySelectorAll("#settings [data-lang]"))b.classList.toggle("on",b.dataset.lang===want);
+ $("#langnote").textContent=LANGS[want];
+ if(changed){translateTree(document.body);applyTheme();paintLed()}
+}
+for(const b of document.querySelectorAll("#settings [data-lang]"))b.onclick=()=>{cfg.lang=b.dataset.lang;persist();applyLang()};
+
+// ---------- Profiles ----------
+const PICONS={
+ layers:'<path d="M18 4l14 7-14 7-14-7zM4 18l14 7 14-7M4 25l14 7 14-7"/>',
+ game:'<path d="M10 10h16a8 8 0 0 1 8 9l-1 7a4 4 0 0 1-7 2l-3-4H13l-3 4a4 4 0 0 1-7-2l-1-7a8 8 0 0 1 8-9zM11 15v6M8 18h6M24 16h.1M27 20h.1"/>',
+ stream:'<path d="M5 15h26v16H5zM5 15l-1-6 25-5 1 6zM11 8l4 5M20 6l4 5"/>',
+ work:'<path d="M4 11h28v20H4zM13 11V6h10v5M4 20h28M16 20v3h4v-3"/>',
+ folder:'<path d="M4 8h10l4 4h14v18H4z"/>'};
+const icon=n=>`<svg viewBox="0 0 36 36">${PICONS[n]||PICONS.layers}</svg>`;
+let shown=null, switching=false;
+const meta=n=>((cfg.meta||={})[n]||={});
+const KNOB_DEFAULT={13:{kind:"Медиа",value:"Тише"},14:{kind:"Медиа",value:"Без звука"},15:{kind:"Медиа",value:"Громче"}};
+const unique=base=>{let n=base.slice(0,24),i=2;const has=x=>Object.keys(cfg.profiles).some(p=>p.toLowerCase()===x.toLowerCase());while(has(n))n=`${base.slice(0,20)} ${i++}`;return n};
+// делает профиль активным: в макропад пишутся только кнопки, которые отличаются
+async function activate(name){
+ if(switching||busy||name===cfg.profile)return true;
+ const old=cfg.profiles[cfg.profile]||{}, next=cfg.profiles[name];
+ if(py&&py.write){
+  switching=busy=true;toast(`Writing “${name}” to the macro pad…`);
+  for(const l of["1","2","3"])for(const n of[1,2,3,4,5,6,13,14,15]){
+   const a=(old[l]||{})[n], b=(next[l]||{})[n];
+   if(JSON.stringify(a||null)===JSON.stringify(b||null)||(l==="1"&&n>12&&knobOn()))continue;
+   const problem=await writeOne(n,b||KNOB_DEFAULT[n]||null,+l);
+   if(problem){switching=busy=false;toast(problem);return false}
+  }
+  switching=busy=false;$("#toast").style.display="none";
+ }
+ cfg.profile=name;editing=false;persist();render();paintProfiles();return true;
+}
+const rows=new Map();
+let painted=null;
+function profilesTab(on){
+ $("#profiles").hidden=!on;
+ if(!on)return;
+ shown=cfg.profile;painted=null;
+ const mark=$("#pmark");mark.style.transition="none";
+ paintProfiles();mark.offsetHeight;mark.style.transition="";
+}
+function profileRow(){
+ const card=make("div","pcard",""), info=make("div","info","");
+ info.append(make("h4","",""),make("small","",""));
+ card.append(make("span","picon",""),info);
+ card.onclick=()=>{shown=card.dataset.name;document.querySelectorAll(".pgo").forEach(x=>x.remove());paintProfiles()};
+ card.ondblclick=()=>activate(card.dataset.name);
+ return card;
+}
+function paintRow(card,name){
+ card.dataset.name=name;
+ const on=name===cfg.profile, pic=card.querySelector(".picon"), key=meta(name).icon||"layers";
+ card.classList.toggle("sel",name===shown);card.classList.toggle("on",on);
+ if(pic.dataset.icon!==key){pic.dataset.icon=key;pic.innerHTML=icon(key)}
+ const count=Object.values(cfg.profiles[name]).reduce((s,l)=>s+Object.keys(l).filter(n=>+n<=6).length,0);
+ card.querySelector("h4").textContent=name;
+ card.querySelector("small").textContent=on?`Active · ${count} assigned`:`${count} assigned`;
+ let check=card.querySelector(".pcheck"), more=card.querySelector(".pmore");
+ if(on){
+  more?.remove();card.querySelector(".pgo")?.remove();
+  if(!check)card.append(make("span","pcheck","✓"));
+ }else{
+  check?.remove();
+  if(!more)card.append(make("button","pmore","···",e=>{
+   e.stopPropagation();const open=card.querySelector(".pgo");
+   document.querySelectorAll(".pgo").forEach(x=>x.remove());
+   if(!open)card.append(make("button","pgo","Activate",ev=>{ev.stopPropagation();shown=card.dataset.name;activate(shown)}));
+  }));
+ }
+}
+function paintProfiles(){
+ if($("#profiles").hidden)return;
+ if(!cfg.profiles[shown])shown=cfg.profile;
+ const list=$("#plist"), names=Object.keys(cfg.profiles), first=painted===null;
+ for(const[name,card]of rows)if(!(name in cfg.profiles)){card.remove();rows.delete(name)}
+ names.forEach((name,i)=>{
+  let card=rows.get(name);
+  if(!card){
+   rows.set(name,card=profileRow());
+   if(!first){card.classList.add("in");card.addEventListener("animationend",e=>{if(e.target===card)card.classList.remove("in")})}
+  }
+  paintRow(card,name);
+  if(list.children[i+1]!==card)list.insertBefore(card,list.children[i+1]||null);
+ });
+ $("#pcount").textContent=names.length;
+ const at=names.indexOf(shown), top=10+at*76;
+ $("#pmark").style.transform=`translateY(${top}px)`;
+ if(painted!==shown){
+  const set=$("#pset");set.classList.remove("swap");set.offsetWidth;if(!first)set.classList.add("swap");
+  // выбранная строка должна быть видна, если список длинный
+  // выбранная строка должна быть видна; ждём, пока строки дорастут до своей высоты
+  const card=rows.get(shown);
+  setTimeout(()=>{if(card.isConnected)card.scrollIntoView({block:"nearest",behavior:"smooth"})},380);
+  painted=shown;
+ }
+ $("#prename").value=shown;
+ const icons=$("#picons");icons.textContent="";
+ for(const key of Object.keys(PICONS)){
+  const b=make("button",(meta(shown).icon||"layers")===key?"on":"","",()=>{meta(shown).icon=key;persist();paintProfiles();$("#picons button.on").classList.add("pick")});
+  b.innerHTML=icon(key);icons.append(b);
+ }
+ $("#pdel").disabled=Object.keys(cfg.profiles).length<2;
+ $("#pdel").textContent="Delete";$("#pdel").dataset.sure="";
+}
+$("#prename").onkeydown=e=>{if(e.key==="Enter")e.target.blur();if(e.key==="Escape"){e.target.value=shown;e.target.blur()}};
+$("#prename").onblur=e=>{
+ const name=e.target.value.trim(), from=shown;
+ if(!name||name===from)return paintProfiles();
+ if(Object.keys(cfg.profiles).some(p=>p!==from&&p.toLowerCase()===name.toLowerCase())){toast("This name is already taken");return paintProfiles()}
+ cfg.profiles=Object.fromEntries(Object.entries(cfg.profiles).map(([k,v])=>[k===from?name:k,v]));
+ const m=meta(from);delete cfg.meta[from];cfg.meta[name]=m;
+ if(cfg.profile===from)cfg.profile=name;
+ if(rows.has(from)){rows.set(name,rows.get(from));rows.delete(from)}
+ painted=name;shown=name;persist();render();paintProfiles();
+};
+$("#pcreate").onclick=e=>{e.stopPropagation();$("#add").onclick()};
+$("#pdup").onclick=()=>{
+ const name=unique(shown+" copy");
+ cfg.profiles[name]=JSON.parse(JSON.stringify(cfg.profiles[shown]));cfg.meta[name]={...meta(shown)};
+ shown=name;persist();render();paintProfiles();
+};
+async function removeProfile(name){
+ if(Object.keys(cfg.profiles).length<2)return;
+ if(name===cfg.profile&&!await activate(Object.keys(cfg.profiles).find(p=>p!==name)))return;
+ const card=rows.get(name);
+ if(card&&!$("#profiles").hidden){card.classList.add("out");await new Promise(done=>setTimeout(done,230))}
+ if(!(name in cfg.profiles)||Object.keys(cfg.profiles).length<2)return;
+ delete cfg.profiles[name];if(cfg.meta)delete cfg.meta[name];
+ editing=false;persist();render();paintProfiles();
+}
+$("#pdel").onclick=e=>{   // только со второго клика
+ const b=e.currentTarget;
+ if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Sure?";return}
+ removeProfile(shown);
+};
+$("#pexport").onclick=()=>{
+ if(!py||!py.exportProfile)return toast("Works only inside the program");
+ py.exportProfile(shown,JSON.stringify({macropadProfile:1,name:shown,icon:meta(shown).icon||"layers",layers:cfg.profiles[shown]}))
+  .then(r=>toast(r),()=>toast("Could not save the file"));
+};
+$("#pimport").onclick=()=>$("#pfile").click();
+$("#pfile").onchange=async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ try{
+  const data=JSON.parse(await file.text()), layers={};
+  if(data.macropadProfile!==1)throw 0;
+  for(const l of["1","2","3"])for(const n of[1,2,3,4,5,6,13,14,15]){
+   const b=((data.layers||{})[l]||{})[n];
+   if(b&&["Клавиши","Медиа","Мышь"].includes(b.kind)&&typeof b.value==="string")(layers[l]||={})[n]={kind:b.kind,value:b.value,mods:(b.mods||[]).filter(m=>["Ctrl","Shift","Alt","Win"].includes(m))};
+  }
+  const name=unique(String(data.name||"Imported").trim()||"Imported");
+  cfg.profiles[name]=layers;(cfg.meta||={})[name]={icon:PICONS[data.icon]?data.icon:"layers"};
+  shown=name;persist();render();paintProfiles();
+ }catch{toast("This is not a profile file")}
+};
+
+// ---------- панель ----------
+var cfg={profile:"Default",profiles:{Default:{}}}, current=1, layer="1", editing=false, open="Keys", draft, capturing=false;
+fit();
+const NAMES={13:"Knob left",14:"Knob press",15:"Knob right"};
+const MEDIA={"Пауза / играть":"Play / pause","Следующий трек":"Next track","Предыдущий трек":"Previous","Громче":"Volume up","Тише":"Volume down","Без звука":"Mute"};
+const MOUSE={"Левый клик":"Left click","Правый клик":"Right click","Средний клик":"Middle click","Колесо вверх":"Wheel up","Колесо вниз":"Wheel down"};
+const CODES={Enter:"Enter",Escape:"Esc",Backspace:"Backspace",Tab:"Tab",Space:"Пробел",PrintScreen:"PrtSc",Home:"Home",PageUp:"PageUp",Delete:"Delete",End:"End",PageDown:"PageDown",ArrowRight:"Вправо",ArrowLeft:"Влево",ArrowDown:"Вниз",ArrowUp:"Вверх"};
+const EN={F16:"Resolution switch",F17:"Open terminal",F18:"Discord mute",F19:"Discord deafen",F20:"Discord stream",...MEDIA,...MOUSE,"Пробел":"Space","Вправо":"Right","Влево":"Left","Вниз":"Down","Вверх":"Up"};
+const make=(tag,cls,text,click)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;if(click)e.onclick=click;return e};
+const binds=()=>cfg.profiles[cfg.profile][layer]||={};
+// у кнопок из Extras показываем название функции, а не служебное сочетание
+const funcFor=b=>b&&["res","term","mute","deaf","stream","mic","hz","kill","desk"].map(f=>FUNCS[f]).find(x=>sameBind(b,x.bind));
+const describe=b=>appFor(b)?appFor(b).name:funcFor(b)?funcFor(b).title:b?[...(b.mods||[]),EN[b.value]||b.value].join(" + "):"No assignment";
+const persist=()=>py&&py.save(JSON.stringify(cfg));
+function closeLists(){document.querySelectorAll(".select.open").forEach(x=>x.classList.remove("open"))}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",5000)}
+function dropdown(id,items,value,pick){
+ const box=$(id),list=box.querySelector(".list");
+ box.querySelector("span").textContent=value;list.textContent="";
+ items.forEach(n=>list.append(make("button","",n,e=>{e.stopPropagation();closeLists();pick(n)})));
+ box.querySelector("button").onclick=e=>{e.stopPropagation();const was=box.classList.contains("open");closeLists();menu.classList.remove("open");box.classList.toggle("open",!was)};
+}
+// крестик у каждого профиля; удаляет только со второго клика
+function profileDelete(){
+ const names=Object.keys(cfg.profiles);
+ if(names.length<2)return;
+ $("#profile .list").querySelectorAll(":scope>button").forEach(item=>{
+  const name=item.textContent, del=make("span","del","✕",e=>{
+   e.stopPropagation();
+   if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="Delete?";return}
+   closeLists();removeProfile(name);
+  });
+  item.append(del);
+ });
+}
+function choose(n){current=n;editing=false;capturing=false;render()}
+function startEdit(){
+ const b=binds()[current];
+ draft=b?{kind:b.kind,value:b.value,mods:[...(b.mods||[])]}:{kind:"Клавиши",value:null,mods:[]};
+ open={"Клавиши":"Keys","Медиа":"Media","Мышь":"Mouse"}[draft.kind];editing=true;render();
+}
+function editor(){
+ const root=$("#editor");root.textContent="";
+ [["Keys","Клавиши"],["Media","Медиа"],["Mouse","Мышь"]].forEach(([name,kind])=>{
+  const row=make("div","row"+(open===name?" open":""),""), head=make("button","box",name,e=>{e.stopPropagation();open=open===name?"":name;capturing=false;editor()}), body=make("div","body","");
+  head.append(make("i","chev",""));row.append(head,body);root.append(row);
+  if(name==="Keys"){
+   const mine=draft.kind===kind;
+   ["Ctrl","Shift","Alt","Win"].forEach(m=>body.append(make("button","chip mod"+(mine&&draft.mods.includes(m)?" on":""),m,()=>{
+    if(draft.kind!==kind)draft={kind,value:null,mods:[]};
+    draft.mods=draft.mods.includes(m)?draft.mods.filter(x=>x!==m):[...draft.mods,m];editor()})));
+   body.append(make("button","box capture",capturing?"Press a key…":mine&&draft.value?EN[draft.value]||draft.value:"Click, then press a key",()=>{capturing=true;editor()}));
+  }else Object.entries(name==="Media"?MEDIA:MOUSE).forEach(([v,label])=>body.append(make("button","chip"+(draft.value===v?" on":""),label,()=>{draft={kind,value:v,mods:[]};capturing=false;editor()})));
+ });
+}
+// обзор: что висит на каждой кнопке и крутилке
+function knobText(){
+ if(knobOn())return "Audio mixer";
+ const own=[13,14,15].map(n=>binds()[n]);
+ return own.some(Boolean)?own.map((b,i)=>b?describe(b):["Volume down","Mute","Volume up"][i]).join(" / "):"Volume";
+}
+function overview(){
+ const box=$("#over");box.textContent="";
+ for(const n of[1,2,3,4,5,6,14]){
+  const knobTile=n===14, bind=binds()[n], text=knobTile?knobText():bind?describe(bind):"Empty";
+  const tile=make("button",(knobTile?"knobtile":"")+(!knobTile&&!bind?" free":"")+((knobTile?current>=13:current===n)?" on":""),"",e=>{
+   e.stopPropagation();if(knobTile)return knob.click();select(keys[n-1]);choose(n)});
+  tile.append(make("b","",knobTile?"KNOB":String(n)),make("span","",text));tile.title=text;box.append(tile);
+ }
+}
+// ---------- слои: что сейчас на макропаде и сочетания клавиш ----------
+let onPad="1", grabbing=null;   // номер слоя, для которого ждём новое сочетание
+const layerKey=n=>(cfg.layerKeys&&cfg.layerKeys[n])||`Ctrl+Alt+${n}`;
+function paintLayer(){
+ const here=layer===onPad;
+ $("#onpad").textContent=here?"● This layer is on the macro pad":`On the macro pad now: layer ${onPad}`;
+ $("#onpad").className=here?"on":"";$("#uselayer").hidden=here;
+}
+function paintShortcuts(){
+ for(const b of document.querySelectorAll("#settings [data-layer]")){
+  const n=b.dataset.layer;
+  b.textContent=grabbing===n?"Press a combination…":layerKey(n).replaceAll("+"," + ");
+  b.className=grabbing===n?"wait":"";
+ }
+}
+const HEX=/^#[0-9a-f]{6}$/i;
+let hsv=[0,0,1];
+function toHex(h,sat,v){
+ const f=n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-sat*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0")};
+ return "#"+f(5)+f(3)+f(1);
+}
+function toHsv(hex){
+ const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255), max=Math.max(r,g,b), d=max-Math.min(r,g,b);
+ const h=!d?0:max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4;
+ return [h*60,max?d/max:0,max];
+}
+const themeValue=()=>cfg.theme==="none"||HEX.test(cfg.theme)?cfg.theme:"#e9e9f2";
+function applyTheme(){
+ const value=themeValue(), off=value==="none", color=off?"#62616e":value, root=document.documentElement.style;
+ const [r,g,b]=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+ root.setProperty("--glow",color);
+ root.setProperty("--on-glow",r*.299+g*.587+b*.114>150?"#14141b":"#ffffff");
+ document.body.classList.toggle("noglow",off);
+ const preset=cfg.themeCustom?null:document.querySelector(`#settings [data-theme="${value}"]`);
+ const dot=preset||document.querySelector('#settings [data-theme="custom"]');
+ for(const d of document.querySelectorAll("#settings [data-theme]"))d.classList.toggle("on",d===dot);
+ $("#themenote").textContent=dot.title;
+}
+function paintPicker(typing){
+ const [h,sat,v]=hsv, sv=$("#sv");
+ sv.style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),hsl(${h} 100% 50%)`;
+ sv.firstElementChild.style.left=sat*100+"%";sv.firstElementChild.style.top=(1-v)*100+"%";
+ $("#hue").firstElementChild.style.left=h/3.6+"%";
+ if(!typing)$("#hex").value=toHex(...hsv);
+}
+function setTheme(value,custom){cfg.theme=value;cfg.themeCustom=custom;applyTheme()}
+for(const dot of document.querySelectorAll("#settings [data-theme]"))dot.onclick=()=>{
+ const value=dot.dataset.theme, custom=value==="custom";
+ $("#picker").hidden=!custom;
+ if(custom){
+  const now=themeValue();hsv=toHsv(now==="none"?"#e9e9f2":now);
+  setTheme(toHex(...hsv),true);paintPicker();
+  setTimeout(()=>$("#picker").scrollIntoView({block:"nearest",behavior:"smooth"}),60);
+ }else setTheme(value,false);
+ persist();
+};
+function drag(box,move){
+ const at=e=>{const r=box.getBoundingClientRect(), clip=n=>Math.max(0,Math.min(1,n));
+  move(clip((e.clientX-r.left)/r.width),clip((e.clientY-r.top)/r.height));paintPicker();setTheme(toHex(...hsv),true)};
+ box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);at(e);box.onpointermove=at};
+ box.onpointerup=box.onpointercancel=()=>{box.onpointermove=null;persist()};
+}
+drag($("#sv"),(x,y)=>{hsv[1]=x;hsv[2]=1-y});
+drag($("#hue"),x=>{hsv[0]=Math.min(359.9,x*360)});
+$("#hex").oninput=e=>{
+ const text="#"+e.target.value.replace("#","").trim().toLowerCase();
+ if(!HEX.test(text))return;
+ hsv=toHsv(text);paintPicker(true);setTheme(text,true);persist();
+};
+function paintLed(){
+ for(const b of document.querySelectorAll("#settings [data-led]")){
+  const on=+b.dataset.led===cfg.led;b.classList.toggle("on",on);
+  if(on)$("#lednote").textContent=b.textContent;
+ }
+}
+for(const b of document.querySelectorAll("#settings [data-led]"))b.onclick=()=>{
+ if(!py||!py.ledSet)return toast("Works only inside the program");
+ const mode=+b.dataset.led;
+ py.ledSet(mode).then(problem=>{if(problem)return toast(problem);cfg.led=mode;persist();paintLed()},()=>toast("Could not set the lighting"));
+};
+function paintAutostart(on){$("#autostart").classList.toggle("on",on);$("#autostart").setAttribute("aria-checked",on)}
+// ---------- гайд: затемнение, подсветка и короткое пояснение ----------
+const TOUR=[[["#pad", "Your macro pad", "Click any button or the knob to see and change what it does."], ["#panel", "Assignment", "Here you set keys, media or mouse for the chosen button, then press Bind."], ["#profile", "Profiles", "A profile is a saved set of assignments. Switch it here or make a new one with the plus."]], [["#mix .master", "Master volume", "The volume of the whole computer."], ["#mix .apps", "Volume by app", "Every app that plays sound has its own slider here."], ["#mix .knobstep", "The knob", "Turn it to change the volume. Hold it, turn to pick an app and release: now the knob controls that app."]], [["#pbox", "Your profiles", "Pick a profile to see its buttons. Keep separate sets for games, work and streams."]], [["#extras .group:nth-child(1)", "System", "Microphone, screen, frozen programs and windows, each on one button. The gear assigns it."], ["#extras .group:nth-child(2)", "Discord", "Assign a button with the gear, then add the same button in Discord under Settings → Keybinds."], ["#extras .group:nth-child(3)", "Programs and links", "Open system tools, your own programs and sites with one button."]], [["#settings .group:nth-child(1)", "Layers", "Three sets of buttons. Switch between them from the keyboard with these shortcuts."], ["#autostart", "Start with Windows", "Turn it on so layers, the mixer and Extras work right after a restart."], ["#replay", "The guide", "You can watch these hints again from here at any time."]]];
+let tour=null, tourTimer=null;
+const tourBox=make("div","",""), tourHole=make("div","hole",""), tourCard=make("div","card","");
+tourBox.id="tour";tourCard.innerHTML='<small></small><h3></h3><div class="txt"></div><label><input type="checkbox"><span></span></label><button type="button">OK</button>';
+tourCard.querySelector("label span").textContent="Don't show hints again";
+tourBox.append(tourHole,tourCard);$("#stage").append(tourBox);
+function tourOpen(tab){
+ clearTimeout(tourTimer);tourClose();
+ // ждём, пока вкладка нарисуется
+ tourTimer=setTimeout(()=>{
+  const state=cfg.tour||{};
+  if(state.off||(state.seen||[]).includes(tab))return;
+  const steps=TOUR[tab].filter(([sel])=>{const t=$(sel);return t&&t.getBoundingClientRect().width});
+  if(!steps.length)return;
+  tour={tab,steps,i:0};tourPaint();tourBox.classList.add("open");tourCard.querySelector("button").focus();
+ },450);
+}
+function tourClose(){tour=null;tourBox.classList.remove("open")}
+function tourPaint(){
+ const[sel,title,text]=tour.steps[tour.i], target=$(sel);
+ target.scrollIntoView({block:"nearest"});
+ tourCard.querySelector("small").textContent=tour.steps.length>1?`${tour.i+1} / ${tour.steps.length}`:"";
+ tourCard.querySelector("h3").textContent=title;tourCard.querySelector(".txt").textContent=text;
+ tourPlace();setTimeout(tourPlace,60);   // ещё раз: после перевода и прокрутки размеры меняются
+}
+function tourPlace(){
+ if(!tour)return;
+ const all=tourBox.getBoundingClientRect(), k=all.width/tourBox.offsetWidth, r=$(tour.steps[tour.i][0]).getBoundingClientRect(), pad=8;
+ const W=tourBox.offsetWidth, H=tourBox.offsetHeight;
+ const x=Math.max(4,(r.left-all.left)/k-pad), y=Math.max(4,(r.top-all.top)/k-pad);
+ const w=Math.min(W-x-4,r.width/k+pad*2), h=Math.min(H-y-4,r.height/k+pad*2);
+ Object.assign(tourHole.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});
+ // карточка: под рамкой, над ней, сбоку, а если места нет, внутри внизу
+ const cw=tourCard.offsetWidth, ch=tourCard.offsetHeight, gap=16;
+ let left=Math.min(Math.max(12,x),W-cw-12), top;
+ if(y+h+gap+ch<H)top=y+h+gap;
+ else if(y-gap-ch>0)top=y-gap-ch;
+ else{
+  top=Math.min(Math.max(12,y),H-ch-12);
+  if(x-gap-cw>0)left=x-gap-cw;else if(x+w+gap+cw<W)left=x+w+gap;else{left=x+w-cw-24;top=y+h-ch-24}
+ }
+ Object.assign(tourCard.style,{left:left+"px",top:top+"px"});
+}
+tourCard.querySelector("button").onclick=()=>{
+ if(!tour)return;
+ const off=tourCard.querySelector("input").checked, state=cfg.tour||={};
+ if(!off&&++tour.i<tour.steps.length)return tourPaint();
+ if(off)state.off=true;else state.seen=[...(state.seen||[]),tour.tab];
+ persist();tourClose();
+};
+addEventListener("resize",()=>setTimeout(tourPlace,60));
+// пока гайд открыт, клавиатура не трогает то, что под ним
+addEventListener("keydown",e=>{if(tour&&e.key!=="Tab"&&e.key!=="Enter"&&e.key!==" "){e.stopImmediatePropagation();if(e.key==="Escape")tourClose()}},true);
+$("#replay").onclick=()=>{cfg.tour={off:false,seen:[]};tourCard.querySelector("input").checked=false;persist();show(0)};
+function settingsTab(on){
+ $("#settings").hidden=!on;grabbing=null;
+ if(!on)return;
+ paintShortcuts();paintLed();
+ if(py&&py.autostart)py.autostart().then(paintAutostart,()=>{});
+}
+for(const head of document.querySelectorAll("#settings .ghead:not(#autostart):not(#replay)"))head.onclick=()=>{
+ if(!head.parentElement.classList.toggle("open")){grabbing=null;paintShortcuts()}
+};
+$("#autostart").onclick=()=>{
+ if(!py||!py.autostartSet)return toast("Works only inside the program");
+ const want=!$("#autostart").classList.contains("on");
+ py.autostartSet(want).then(r=>{if(r.error)toast(r.error);paintAutostart(r.on)},()=>toast("Could not change autostart"));
+};
+function followPad(n){
+ if(n===onPad)return;
+ onPad=n;
+ if(!editing&&!busy){layer=n;render()}else paintLayer();
+}
+setInterval(()=>{if(py&&py.layerState&&!$("#device").hidden)py.layerState().then(followPad,()=>{})},700);
+$("#uselayer").onclick=()=>{
+ if(!py||!py.layerSwitch)return toast("Works only inside the program");
+ const n=layer;
+ py.layerSwitch(n,JSON.stringify(cfg)).then(problem=>{if(problem)return toast(problem);onPad=n;paintLayer()},()=>toast("Could not switch the layer"));
+};
+for(const b of document.querySelectorAll("#settings [data-layer]"))b.onclick=()=>{grabbing=grabbing===b.dataset.layer?null:b.dataset.layer;paintShortcuts()};
+addEventListener("mousedown",e=>{if(grabbing&&!e.target.closest("#settings [data-layer]")){grabbing=null;paintShortcuts()}});
+addEventListener("keydown",e=>{
+ if(!grabbing)return;
+ e.preventDefault();e.stopPropagation();
+ if(e.key==="Escape"){grabbing=null;return paintShortcuts()}
+ const m=/^(?:Key([A-Z])|Digit([0-9])|(F(?:[1-9]|1[0-2])))$/.exec(e.code);
+ const mods=[e.ctrlKey&&"Ctrl",e.altKey&&"Alt",e.shiftKey&&"Shift",e.metaKey&&"Win"].filter(Boolean);
+ if(!m||!mods.length)return;   // ждём модификатор вместе с буквой, цифрой или F-клавишей
+ const combo=[...mods,m[1]||m[2]||m[3]].join("+");
+ if(["1","2","3"].some(n=>n!==grabbing&&layerKey(n)===combo)){toast("Another layer already uses this shortcut");return}
+ (cfg.layerKeys||={})[grabbing]=combo;grabbing=null;persist();paintShortcuts();
+},true);
+
+function render(){
+ applyTheme();
+ applyLang();
+ overview();paintLayer();
+ $("#title").textContent=NAMES[current]||"Button "+current;
+ $("#assigned").textContent=describe(binds()[current]);
+ $("#panel").classList.toggle("editing",editing);
+ dropdown("#profile",Object.keys(cfg.profiles),cfg.profile,n=>{activate(n)});
+ profileDelete();
+ dropdown("#layer",["1","2","3"],layer,n=>{layer=n;render()});
+ if(editing)editor();
+}
+const jobs={};let lastJob=0, busy=false;
+function setBusy(button){
+ busy=!!button;
+ $("#bind").textContent=button==="bind"?"Writing…":"Bind";
+ $("#unbind").textContent=button==="unbind"?"Writing…":"Unbind";
+ $("#panel").classList.toggle("busy",busy);
+}
+function apply(bind,button){
+ if(busy)return;
+ if(!py)return toast("Python is not connected");
+ const num=current, target=binds(), job=++lastJob;
+ setBusy(button);
+ jobs[job]=error=>{
+  setBusy("");
+  if(error)return toast(error);
+  target[num]=bind;persist();
+  if(current===num){editing=false;capturing=false}
+  render();
+ };
+ py.write(job,num,JSON.stringify(bind),+layer);
+}
+const writeOne=(num,bind,at)=>new Promise(done=>{const job=++lastJob;jobs[job]=done;py.write(job,num,JSON.stringify(bind),at)});
+function finished(job,error){const done=jobs[job];delete jobs[job];if(done)done(error)}
+$("#edit").onclick=startEdit;
+$("#cancel").onclick=()=>{editing=false;capturing=false;render()};
+$("#unbind").onclick=()=>apply(null,"unbind");
+$("#bind").onclick=()=>draft.value?apply(draft.kind==="Клавиши"?draft:{kind:draft.kind,value:draft.value},"bind"):toast("Choose an action first");
+const modal=$("#modal"), pname=$("#pname");
+const closeModal=()=>modal.classList.remove("open");
+$("#add").onclick=()=>{closeLists();capturing=false;if(editing)editor();pname.value="";$("#modal .err").textContent="";modal.classList.add("open");setTimeout(()=>pname.focus(),50)};
+$("#modal form").onsubmit=e=>{
+ e.preventDefault();
+ const n=pname.value.trim();
+ const taken=Object.keys(cfg.profiles).some(x=>x.toLowerCase()===n.toLowerCase());
+ if(!n||taken)return $("#modal .err").textContent=n?"This name is already taken":"Enter a name";
+ cfg.profiles[n]={};closeModal();persist();
+ if($("#profiles").hidden)activate(n);else{shown=n;render();paintProfiles()}
+};
+$("#modal button[type=button]").onclick=closeModal;
+modal.onmousedown=e=>{if(e.target===modal)closeModal()};
+addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+// Ctrl+Shift+F: счётчик кадров и чем рисуется окно
+let meter=false;
+addEventListener("keydown",e=>{
+ if(!(e.ctrlKey&&e.shiftKey&&e.code==="KeyF")||capturing)return;
+ meter=!meter;const box=$("#fps");box.style.display=meter?"block":"none";
+ if(!meter)return;
+ const gl=document.createElement("canvas").getContext("webgl"), ext=gl&&gl.getExtension("WEBGL_debug_renderer_info");
+ const gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):"no GPU";
+ let frames=0,last=performance.now(),prev=last,worst=0;
+ const tick=t=>{if(!meter)return;frames++;worst=Math.max(worst,t-prev);prev=t;
+  if(t-last>=1000){box.textContent=`FPS ${Math.round(frames*1000/(t-last))} | max pause ${Math.round(worst)} ms | ${gpu}`;frames=0;worst=0;last=t}
+  requestAnimationFrame(tick)};
+ box.textContent="measuring…";requestAnimationFrame(tick);
+});
+addEventListener("click",closeLists);
+addEventListener("keydown",e=>{
+ if(!capturing)return;
+ e.preventDefault();
+ const c=e.code, key=/^Key[A-Z]$/.test(c)?c[3]:/^Digit\d$/.test(c)?c[5]:/^F\d+$/.test(c)?c:CODES[c];
+ if(!key)return;
+ const mods=new Set(draft.mods);
+ if(e.ctrlKey)mods.add("Ctrl");if(e.shiftKey)mods.add("Shift");if(e.altKey)mods.add("Alt");if(e.metaKey)mods.add("Win");
+ draft={kind:"Клавиши",value:key,mods:["Ctrl","Shift","Alt","Win"].filter(m=>mods.has(m))};capturing=false;editor();
+});
+render();
+</script></body></html>

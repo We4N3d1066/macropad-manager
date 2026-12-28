@@ -1,0 +1,5 @@
+hidapi
+pywebview>=5
+pycaw>=20251023
+comtypes
+psutil
