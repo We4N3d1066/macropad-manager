@@ -1,0 +1,48 @@
+name: Build Windows app
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller --noconfirm MacroPadManager.spec
+      - name: Check that the program starts
+        shell: pwsh
+        run: |
+          $app = Start-Process dist/MacroPadManager/MacroPadManager.exe -PassThru
+          Start-Sleep 25
+          $log = "dist/MacroPadManager/_internal/log.txt"
+          if (-not (Test-Path $log)) { throw "The program wrote no log" }
+          $text = Get-Content $log -Raw -Encoding utf8
+          Write-Host $text
+          if ($app.HasExited) { throw "The program closed by itself" }
+          # "падение" (crash) is what the program logs before it dies
+          if ($text -match "падение|крутилка не запустилась") { throw "The program crashed" }
+          Get-Process MacroPadManager, MacroPadKnob -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 2
+          Remove-Item $log, dist/MacroPadManager/_internal/mixer.stamp -ErrorAction SilentlyContinue
+      - run: Compress-Archive dist/MacroPadManager MacroPadManager-windows.zip
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MacroPadManager-windows
+          path: MacroPadManager-windows.zip
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload $env:TAG MacroPadManager-windows.zip --clobber
