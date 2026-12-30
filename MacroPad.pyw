@@ -3,6 +3,7 @@ import ctypes
 import json
 import secrets
 import subprocess
+import sys
 import threading
 import time
 from ctypes import wintypes
@@ -374,7 +375,18 @@ def start_knob():
             background.stop_outdated()   # после обновления не нужен Exit в трее
         except OSError as problem:
             log(f"не удалось закрыть старую крутилку: {problem!r}")
-        subprocess.Popen(tray.command("mixer.pyw", "--quiet"))
+        if getattr(sys, "frozen", False):
+            # в сборке запускаем через проводник, как двойным кликом: при прямом
+            # запуске из окна у фоновой части не появлялись всплывающие окошки
+            kernel32 = ctypes.WinDLL("kernel32")
+            kernel32.OpenMutexW.restype = wintypes.HANDLE
+            running = kernel32.OpenMutexW(0x100000, False, "MacroPadMixer")
+            if running:
+                kernel32.CloseHandle(wintypes.HANDLE(running))
+            else:
+                subprocess.Popen(["explorer.exe", tray.command("mixer.pyw")[0]])
+        else:
+            subprocess.Popen(tray.command("mixer.pyw", "--quiet"))
     except OSError as problem:
         log(f"крутилка не запустилась: {problem!r}")
 
